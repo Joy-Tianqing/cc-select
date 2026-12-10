@@ -111,6 +111,7 @@ function CelebrityPortraitInner({
         alt={list.celebrityName}
         referrerPolicy="no-referrer"
         loading={size === 'lg' ? 'eager' : 'lazy'}
+        fetchPriority={size === 'lg' ? 'high' : 'low'}
         decoding="async"
         draggable={false}
         onLoad={() => setLoaded(true)}
@@ -200,7 +201,7 @@ export const CelebrityCard = memo(function CelebrityCard({
       data-active={isActive ? 'true' : 'false'}
       data-list-type={list.listType}
       onClick={handleArticleClick}
-      className={`group flex cursor-pointer flex-col justify-between rounded-xl border transition-all duration-[var(--duration-spine)] ease-[var(--ease-tactile)] ${
+      className={`cc-card-lazy group flex cursor-pointer flex-col justify-between rounded-xl border transition-all duration-[var(--duration-spine)] ease-[var(--ease-tactile)] ${
         isActive
           ? 'border-[var(--accent-criterion)]/85 bg-[var(--bg-surface-elevated)] shadow-[0_0_0_1px_rgba(224,60,49,0.45),var(--shadow-card-hover)]'
           : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)]/80 hover:shadow-[var(--shadow-card-hover)]'

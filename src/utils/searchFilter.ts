@@ -35,78 +35,129 @@ export function toRoleSlug(role: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function matchesQuery(
-  list: CelebrityPickList,
-  filmsById: Record<string, CriterionFilm>,
-  normalizedQuery: string,
-): boolean {
-  if (!normalizedQuery) {
-    return true;
+interface IndexedListEntry {
+  roleNorm: string;
+  searchBlob: string;
+  spineTokens: Set<string>;
+}
+
+const searchIndexByFilms = new WeakMap<
+  Record<string, CriterionFilm>,
+  WeakMap<CelebrityPickList, IndexedListEntry>
+>();
+
+const filmSearchCache = new WeakMap<
+  CriterionFilm,
+  { blob: string; spineTokens: string[] }
+>();
+
+function getFilmSearchData(film: CriterionFilm): {
+  blob: string;
+  spineTokens: string[];
+} {
+  const cached = filmSearchCache.get(film);
+  if (cached) return cached;
+
+  const parts: string[] = [];
+  for (const field of [
+    film.title,
+    film.originalTitle,
+    film.titleZh,
+    film.director,
+  ]) {
+    const norm = normalizeText(field);
+    if (norm) parts.push(norm);
   }
 
-  const listFields: Array<string | undefined> = [
+  if (film.includedFilms && film.includedFilms.length > 0) {
+    for (const included of film.includedFilms) {
+      for (const field of [included.title, included.titleZh, included.director]) {
+        const norm = normalizeText(field);
+        if (norm) parts.push(norm);
+      }
+    }
+  }
+
+  const spineTokens: string[] = [];
+  if (film.spineNumber !== null) {
+    const spineStr = String(film.spineNumber);
+    spineTokens.push(
+      `#${spineStr}`,
+      spineStr,
+      `spine #${spineStr}`,
+      `spine ${spineStr}`,
+    );
+  }
+
+  const entry = {
+    blob: parts.join('\u0000'),
+    spineTokens,
+  };
+  filmSearchCache.set(film, entry);
+  return entry;
+}
+
+function getIndexedListEntry(
+  list: CelebrityPickList,
+  filmsById: Record<string, CriterionFilm>,
+): IndexedListEntry {
+  let byList = searchIndexByFilms.get(filmsById);
+  if (!byList) {
+    byList = new WeakMap();
+    searchIndexByFilms.set(filmsById, byList);
+  }
+
+  const cached = byList.get(list);
+  if (cached) return cached;
+
+  const blobParts: string[] = [];
+  for (const field of [
     list.celebrityName,
     ...list.celebrityNames,
     list.celebrityNameZh,
     list.listTitle,
     list.role,
     list.roleZh,
-  ];
-
-  for (const field of listFields) {
-    if (field && normalizeText(field).includes(normalizedQuery)) {
-      return true;
-    }
+  ]) {
+    const norm = normalizeText(field);
+    if (norm) blobParts.push(norm);
   }
 
+  const spineTokens = new Set<string>();
   for (const pick of list.picks) {
-    const film = filmsById[pick.filmId];
-    if (!film) {
+    if (!Object.prototype.hasOwnProperty.call(filmsById, pick.filmId)) {
       continue;
     }
-
-    const filmFields: Array<string | undefined> = [
-      film.title,
-      film.originalTitle,
-      film.titleZh,
-      film.director,
-    ];
-
-    for (const field of filmFields) {
-      if (field && normalizeText(field).includes(normalizedQuery)) {
-        return true;
-      }
-    }
-
-    if (film.includedFilms && film.includedFilms.length > 0) {
-      for (const included of film.includedFilms) {
-        if (
-          normalizeText(included.title).includes(normalizedQuery) ||
-          (included.titleZh &&
-            normalizeText(included.titleZh).includes(normalizedQuery)) ||
-          (included.director &&
-            normalizeText(included.director).includes(normalizedQuery))
-        ) {
-          return true;
-        }
-      }
-    }
-
-    if (film.spineNumber !== null) {
-      const spineStr = String(film.spineNumber);
-      const spineCandidates = [
-        `#${spineStr}`,
-        spineStr,
-        `spine #${spineStr}`,
-        `spine ${spineStr}`,
-      ];
-      if (spineCandidates.includes(normalizedQuery)) {
-        return true;
-      }
+    const film = filmsById[pick.filmId];
+    if (!film) continue;
+    const filmData = getFilmSearchData(film);
+    if (filmData.blob) blobParts.push(filmData.blob);
+    for (const token of filmData.spineTokens) {
+      spineTokens.add(token);
     }
   }
 
-  return false;
+  const indexed: IndexedListEntry = {
+    roleNorm: normalizeText(list.role),
+    searchBlob: blobParts.join('\u0000'),
+    spineTokens,
+  };
+  byList.set(list, indexed);
+  return indexed;
+}
+
+function matchesQuery(
+  indexed: IndexedListEntry,
+  normalizedQuery: string,
+): boolean {
+  if (!normalizedQuery) {
+    return true;
+  }
+
+  return (
+    indexed.searchBlob.includes(normalizedQuery) ||
+    indexed.spineTokens.has(normalizedQuery)
+  );
 }
 
 export function filterAndSortLists(
@@ -118,20 +169,24 @@ export function filterAndSortLists(
   const normalizedRole =
     filter.role === 'all' ? 'all' : normalizeText(filter.role);
 
-  const filtered = lists.filter((list) => {
-    if (filter.listType !== 'all' && list.listType !== filter.listType) {
-      return false;
-    }
+  const filtered =
+    filter.listType === 'all' &&
+    normalizedRole === 'all' &&
+    !normalizedQuery
+      ? [...lists]
+      : lists.filter((list) => {
+          if (filter.listType !== 'all' && list.listType !== filter.listType) {
+            return false;
+          }
 
-    if (
-      normalizedRole !== 'all' &&
-      normalizeText(list.role) !== normalizedRole
-    ) {
-      return false;
-    }
+          const indexed = getIndexedListEntry(list, filmsById);
 
-    return matchesQuery(list, filmsById, normalizedQuery);
-  });
+          if (normalizedRole !== 'all' && indexed.roleNorm !== normalizedRole) {
+            return false;
+          }
+
+          return matchesQuery(indexed, normalizedQuery);
+        });
 
   if (filter.sortBy === 'featured') {
     return filtered;

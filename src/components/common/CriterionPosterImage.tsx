@@ -197,6 +197,7 @@ function CriterionPosterImageInner({
         alt={`${film.title} — The Criterion Collection cover art`}
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'low'}
         decoding="async"
         draggable={false}
         onLoad={handleLoad}

@@ -1,20 +1,57 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { ArrowDown } from 'lucide-react';
 import type { CelebrityPickList } from '../../types/criterion';
 import { CelebrityPortrait } from './CelebrityCard';
+
+const RAIL_DIRECT_THRESHOLD = 48;
+const RAIL_FEATURED_COUNT = 18;
+const RAIL_ACTIVE_WINDOW_RADIUS = 4;
 
 export interface CelebrityRailProps {
   lists: CelebrityPickList[];
   activeListId: string;
   onSelectList: (listId: string) => void;
+  totalArchiveCount?: number;
+  onBrowseAll?: () => void;
 }
 
-export function CelebrityRail({
+export const CelebrityRail = memo(function CelebrityRail({
   lists,
   activeListId,
   onSelectList,
+  totalArchiveCount,
+  onBrowseAll,
 }: CelebrityRailProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const visibleRailLists = useMemo(() => {
+    if (lists.length <= RAIL_DIRECT_THRESHOLD) {
+      return lists;
+    }
+
+    const included = new Set<number>();
+    const featuredLimit = Math.min(RAIL_FEATURED_COUNT, lists.length);
+    for (let i = 0; i < featuredLimit; i += 1) {
+      included.add(i);
+    }
+
+    const activeIdx = lists.findIndex((item) => item.id === activeListId);
+    if (activeIdx >= 0) {
+      const start = Math.max(0, activeIdx - RAIL_ACTIVE_WINDOW_RADIUS);
+      const end = Math.min(lists.length - 1, activeIdx + RAIL_ACTIVE_WINDOW_RADIUS);
+      for (let i = start; i <= end; i += 1) {
+        included.add(i);
+      }
+    }
+
+    return Array.from(included)
+      .sort((a, b) => a - b)
+      .map((idx) => lists[idx]);
+  }, [lists, activeListId]);
+
+  const effectiveTotal = Math.max(lists.length, totalArchiveCount ?? lists.length);
+  const isWindowed = effectiveTotal > visibleRailLists.length;
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -55,7 +92,7 @@ export function CelebrityRail({
         ref={scrollContainerRef}
         className="flex items-center gap-2 overflow-x-auto pb-1.5"
       >
-        {lists.map((list) => {
+        {visibleRailLists.map((list) => {
           const isActive = list.id === activeListId;
           const isTop10 = list.listType === 'top-10';
 
@@ -113,7 +150,21 @@ export function CelebrityRail({
             </button>
           );
         })}
+
+        {isWindowed ? (
+          <a
+            href="#celebrity-directory-heading"
+            data-testid="celebrity-rail-browse-all"
+            onClick={() => onBrowseAll?.()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <span className="cc-tabular whitespace-nowrap">
+              全部 {effectiveTotal} 份目录
+            </span>
+            <ArrowDown size={12} aria-hidden="true" />
+          </a>
+        ) : null}
       </div>
     </nav>
   );
-}
+});

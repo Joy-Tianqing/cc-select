@@ -652,14 +652,17 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     const ceraBtn = screen.getByTestId('also-picked-by-closet-823');
     expect(dafoeBtn).toHaveTextContent('Willem Dafoe');
     expect(ceraBtn).toHaveTextContent('Michael Cera');
+    expect(screen.getByTestId('also-picked-toggle-btn')).toBeInTheDocument();
 
     await user.click(dafoeBtn);
     expect(onJumpToList).toHaveBeenCalledWith('closet-618', 'film-150');
 
     unmount();
 
-    // Non-overlapping film (film-165 in closet-771) hides the section cleanly
-    const uniqueProps = buildModalProps('closet-771', 'film-165');
+    // Non-overlapping film (empty otherListsForFilm) hides the section cleanly
+    const uniqueProps = buildModalProps('closet-771', 'film-165', {
+      otherListsForFilm: [],
+    });
     render(<DiscCaseModal {...uniqueProps} />);
     expect(
       screen.queryByText(/Also Picked By/i),

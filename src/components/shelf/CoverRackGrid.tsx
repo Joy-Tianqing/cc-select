@@ -102,7 +102,7 @@ export function CoverRackGrid({
                   <span className="text-[10px] text-[var(--text-muted)]">
                     也被选中:
                   </span>
-                  {otherLists.map((otherList) => (
+                  {otherLists.slice(0, 3).map((otherList) => (
                     <button
                       key={otherList.id}
                       type="button"
@@ -116,6 +116,11 @@ export function CoverRackGrid({
                       <ArrowUpRight size={10} aria-hidden="true" />
                     </button>
                   ))}
+                  {otherLists.length > 3 ? (
+                    <span className="cc-tabular text-[10px] text-[var(--text-muted)]">
+                      +{otherLists.length - 3}
+                    </span>
+                  ) : null}
                 </div>
               ) : null}
             </div>

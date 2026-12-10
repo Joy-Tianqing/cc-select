@@ -5,12 +5,26 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { CATALOG, getListById, getResolvedPicks } from '../data';
+import {
+  __resetCatalogLoaderForTests,
+  getCachedFullCatalog,
+} from '../data/catalogLookup';
+import {
+  DEFAULT_FILTER_STATE,
+  filterAndSortLists,
+} from '../utils/searchFilter';
+
+const TOTAL_LISTS = CATALOG.lists.length;
+const TOTAL_TOP10_LISTS = CATALOG.lists.filter(
+  (l) => l.listType === 'top-10',
+).length;
 
 if (
   typeof window !== 'undefined' &&
@@ -38,26 +52,32 @@ function getSearchParams(): URLSearchParams {
 }
 
 beforeEach(() => {
+  __resetCatalogLoaderForTests();
   window.history.replaceState(null, '', '/');
   document.body.style.overflow = '';
 });
 
 afterEach(() => {
   cleanup();
+  __resetCatalogLoaderForTests();
   window.history.replaceState(null, '', '/');
   document.body.style.overflow = '';
   vi.restoreAllMocks();
 });
 
 describe('App full integration', () => {
-  it('1. bootstraps default state and synchronizes all 3 surfaces cleanly', () => {
+  it('1. bootstraps lightweight featured catalog first and lazily loads full 713-list archive on demand', async () => {
+    const user = userEvent.setup({ delay: null });
     render(<App />);
 
     expect(screen.queryByTestId('gallery-header')).not.toBeInTheDocument();
+    // Full 713-list archive MUST NOT be loaded eagerly on initial '/' render
+    expect(getCachedFullCatalog()).toBeNull();
 
     const rail = screen.getByTestId('celebrity-rail');
     const railItems = within(rail).getAllByTestId(/^celebrity-rail-item-/);
     expect(railItems).toHaveLength(18);
+    expect(screen.getByTestId('celebrity-rail-browse-all')).toBeInTheDocument();
     expect(
       rail.querySelectorAll('[data-active="true"]'),
     ).toHaveLength(1);
@@ -76,6 +96,10 @@ describe('App full integration', () => {
       '[data-testid^="celebrity-card-"]:not([data-testid^="celebrity-card-mini-spine-"])',
     );
     expect(cards).toHaveLength(18);
+    expect(screen.getByTestId('grid-load-more-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
     expect(grid.querySelectorAll('[data-active="true"]')).toHaveLength(1);
     expect(screen.getByTestId('celebrity-card-closet-530')).toHaveAttribute(
       'data-active',
@@ -84,9 +108,21 @@ describe('App full integration', () => {
 
     expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
     expect(window.location.search).toBe('');
+
+    // Clicking Load More lazily fetches full archive and appends the next 24 cards (18 -> 42)
+    await user.click(screen.getByTestId('grid-load-more-btn'));
+    await waitFor(() => {
+      const nextCards = screen
+        .getByTestId('celebrity-grid')
+        .querySelectorAll(
+          '[data-testid^="celebrity-card-"]:not([data-testid^="celebrity-card-mini-spine-"])',
+        );
+      expect(nextCards).toHaveLength(42);
+    });
+    expect(getCachedFullCatalog()).not.toBeNull();
   });
 
-  it('2. hydrates valid ?list= and ?list=&film= deep links (plus film-only lookup)', () => {
+  it('2. hydrates valid ?list= and ?list=&film= deep links (plus film-only lookup)', async () => {
     window.history.replaceState(null, '', '/?list=closet-645');
     const { unmount } = render(<App />);
 
@@ -111,7 +147,9 @@ describe('App full integration', () => {
       'data-list-id',
       'closet-771',
     );
-    const modal = screen.getByTestId('disc-case-modal');
+    const modal = await screen.findByTestId('disc-case-modal', undefined, {
+      timeout: 5000,
+    });
     expect(modal).toHaveAttribute('data-film-id', 'film-165');
     expect(modal).toHaveAttribute('data-case-view', 'front');
     expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('7 / 7');
@@ -128,7 +166,7 @@ describe('App full integration', () => {
       'data-list-id',
       'closet-771',
     );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+    expect(await screen.findByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       'film-165',
     );
@@ -136,7 +174,7 @@ describe('App full integration', () => {
     expect(getSearchParams().get('film')).toBe('film-165');
   });
 
-  it('3. sanitizes invalid, mismatched, and XSS URL parameters safely without crashing', () => {
+  it('3. sanitizes invalid, mismatched, and XSS URL parameters safely without crashing', async () => {
     const cases: Array<{ url: string; expectedList: string }> = [
       { url: '/?list=nonexistent&film=bad', expectedList: 'closet-530' },
       { url: '/?list=closet-530&film=wrong', expectedList: 'closet-530' },
@@ -145,18 +183,20 @@ describe('App full integration', () => {
     ];
 
     for (const testCase of cases) {
+      __resetCatalogLoaderForTests();
       window.history.replaceState(null, '', testCase.url);
       const { unmount } = render(<App />);
 
-      expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
-        'data-list-id',
-        testCase.expectedList,
-      );
+      await waitFor(() => {
+        expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
+          'data-list-id',
+          testCase.expectedList,
+        );
+        const params = getSearchParams();
+        expect(params.get('list')).toBe(testCase.expectedList);
+        expect(params.get('film')).toBeNull();
+      });
       expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
-
-      const params = getSearchParams();
-      expect(params.get('list')).toBe(testCase.expectedList);
-      expect(params.get('film')).toBeNull();
       unmount();
     }
   });
@@ -223,7 +263,7 @@ describe('App full integration', () => {
       'data-active',
       'true',
     );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+    expect(await screen.findByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       bongFirstFilm,
     );
@@ -231,7 +271,7 @@ describe('App full integration', () => {
     expect(getSearchParams().get('film')).toBe(bongFirstFilm);
   });
 
-  it('5. keeps Active Stage & full 18-item Rail resilient during empty filter state', async () => {
+  it('5. keeps Active Stage & featured 18-item Rail resilient during empty filter state', async () => {
     const user = userEvent.setup({ delay: null });
     render(<App />);
 
@@ -240,11 +280,13 @@ describe('App full integration', () => {
       'zzzz-no-such-film-999',
     );
 
-    expect(screen.getByTestId('empty-filter-state')).toBeInTheDocument();
+    expect(await screen.findByTestId('empty-filter-state')).toBeInTheDocument();
     expect(screen.queryByTestId('celebrity-grid')).not.toBeInTheDocument();
-    expect(screen.getByTestId('match-count')).toHaveTextContent('0 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `0 / ${TOTAL_LISTS}`,
+    );
 
-    // Active stage remains intact and Rail keeps all 18 lists
+    // Active stage remains intact and Rail keeps the 18 featured lists
     const stage = screen.getByTestId('active-list-stage');
     expect(stage).toHaveAttribute('data-list-id', 'closet-530');
     expect(within(stage).getAllByTestId(/^disc-spine-/)).toHaveLength(11);
@@ -261,9 +303,11 @@ describe('App full integration', () => {
       'top10-214',
     );
 
-    // Resetting filters restores all 18 cards while preserving top10-214 active
+    // Resetting filters restores catalog count while preserving top10-214 active
     await user.click(screen.getByTestId('empty-filter-reset-btn'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-top10-214')).toHaveAttribute(
       'data-active',
       'true',
@@ -278,8 +322,21 @@ describe('App full integration', () => {
     const user = userEvent.setup({ delay: null });
     render(<App />);
 
+    const expectedKurosawaCount = filterAndSortLists(
+      CATALOG.lists,
+      CATALOG.filmsById,
+      { ...DEFAULT_FILTER_STATE, query: 'Kurosawa' },
+    ).length;
+    expect(expectedKurosawaCount).toBeGreaterThan(6);
+
     const searchInput = screen.getByTestId('search-input');
     await user.type(searchInput, 'Kurosawa');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('match-count')).toHaveTextContent(
+        `${expectedKurosawaCount} / ${TOTAL_LISTS}`,
+      );
+    });
 
     const grid = screen.getByTestId('celebrity-grid');
     const filteredCards = Array.from(
@@ -287,8 +344,7 @@ describe('App full integration', () => {
         '[data-testid^="celebrity-card-"]:not([data-testid^="celebrity-card-mini-spine-"])',
       ),
     );
-    expect(filteredCards).toHaveLength(6);
-    expect(screen.getByTestId('match-count')).toHaveTextContent('6 / 18');
+    expect(filteredCards).toHaveLength(Math.min(18, expectedKurosawaCount));
 
     const listA = filteredCards[0]
       .getAttribute('data-testid')!
@@ -314,6 +370,7 @@ describe('App full integration', () => {
       screen.getByTestId('active-list-stage'),
     ).getAllByTestId(/^disc-spine-/)[0];
     await user.click(firstDiscOnB);
+    await screen.findByTestId('disc-case-modal');
     await user.click(screen.getByTestId('case-3d-flip-stage'));
     expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
       'data-case-view',
@@ -323,7 +380,9 @@ describe('App full integration', () => {
 
     // Search filter and filtered grid remain untouched
     expect(searchInput).toHaveValue('Kurosawa');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('6 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${expectedKurosawaCount} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       listB,
@@ -340,23 +399,36 @@ describe('App full integration', () => {
 
   it('7. enforces Prev/Next list boundaries on unfiltered edges and single-result filters', async () => {
     const user = userEvent.setup({ delay: null });
-    render(<App />);
+    const firstRender = render(<App />);
 
     // First list (closet-530)
     expect(screen.getByTestId('prev-list-btn')).toBeDisabled();
     expect(screen.getByTestId('next-list-btn')).toBeEnabled();
 
-    // Last list in CATALOG.lists
-    const lastListId = CATALOG.lists[CATALOG.lists.length - 1].id;
-    await user.click(screen.getByTestId(`celebrity-card-${lastListId}`));
-    expect(screen.getByTestId('prev-list-btn')).toBeEnabled();
-    expect(screen.getByTestId('next-list-btn')).toBeDisabled();
-
     // Single-result filter ('Ayo Edebiri' -> closet-666) disables both
     await user.type(screen.getByTestId('search-input'), 'Ayo Edebiri');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('1 / 18');
+    await waitFor(() => {
+      expect(screen.getByTestId('match-count')).toHaveTextContent(
+        `1 / ${TOTAL_LISTS}`,
+      );
+    });
     await user.click(screen.getByTestId('celebrity-card-closet-666'));
     expect(screen.getByTestId('prev-list-btn')).toBeDisabled();
+    expect(screen.getByTestId('next-list-btn')).toBeDisabled();
+    firstRender.unmount();
+
+    // Last list in CATALOG.lists hydrated via lazy deep-link disables Next and enables Prev
+    __resetCatalogLoaderForTests();
+    const lastListId = CATALOG.lists[CATALOG.lists.length - 1].id;
+    window.history.replaceState(null, '', `/?list=${lastListId}`);
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
+        'data-list-id',
+        lastListId,
+      );
+    });
+    expect(screen.getByTestId('prev-list-btn')).toBeEnabled();
     expect(screen.getByTestId('next-list-btn')).toBeDisabled();
   });
 
@@ -381,14 +453,9 @@ describe('App full integration', () => {
     expect(coverCards).toHaveLength(7);
 
     await user.click(screen.getByTestId('cover-rack-card-film-165'));
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
-      'data-film-id',
-      'film-165',
-    );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
-      'data-case-view',
-      'front',
-    );
+    const modal = await screen.findByTestId('disc-case-modal');
+    expect(modal).toHaveAttribute('data-film-id', 'film-165');
+    expect(modal).toHaveAttribute('data-case-view', 'front');
 
     await user.click(screen.getByTestId('case-close-btn'));
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
@@ -418,6 +485,7 @@ describe('App full integration', () => {
     const secondId = bongPicks[1].film.id;
 
     await user.click(screen.getByTestId(`disc-spine-${firstId}`));
+    await screen.findByTestId('disc-case-modal');
     expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('1 / 11');
 
     // Click 3D case to flip Front -> Back
@@ -460,6 +528,7 @@ describe('App full integration', () => {
 
     await user.click(screen.getByTestId('celebrity-card-closet-618'));
     await user.click(screen.getByTestId('disc-spine-film-150'));
+    await screen.findByTestId('disc-case-modal');
 
     // Jump from Willem Dafoe (closet-618) modal -> Martin Scorsese Top 10 (top10-214) list
     await user.click(screen.getByTestId('also-picked-by-top10-214'));
@@ -505,10 +574,15 @@ describe('App full integration', () => {
     render(<App />);
 
     await user.click(screen.getByTestId('filter-type-top-10'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('3 / 18');
+    await waitFor(() => {
+      expect(screen.getByTestId('match-count')).toHaveTextContent(
+        `${TOTAL_TOP10_LISTS} / ${TOTAL_LISTS}`,
+      );
+    });
 
     await user.click(screen.getByTestId('celebrity-card-top10-214'));
     await user.click(screen.getByTestId('disc-spine-film-150'));
+    await screen.findByTestId('disc-case-modal');
     await user.click(screen.getByTestId('also-picked-by-closet-618'));
 
     expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
@@ -521,10 +595,12 @@ describe('App full integration', () => {
       'true',
     );
 
-    // Filter state stays intact (still Top 10 -> 3 cards in grid)
-    expect(screen.getByTestId('match-count')).toHaveTextContent('3 / 18');
+    // Filter state stays intact (still Top 10)
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_TOP10_LISTS} / ${TOTAL_LISTS}`,
+    );
 
-    // Prev/Next list stepping falls back cleanly to CATALOG.lists
+    // Prev/Next list stepping falls back cleanly to catalog.lists
     expect(screen.getByTestId('prev-list-btn')).toBeEnabled();
     expect(screen.getByTestId('next-list-btn')).toBeEnabled();
   });
@@ -539,7 +615,7 @@ describe('App full integration', () => {
     });
     await user.keyboard('{Enter}');
 
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+    expect(await screen.findByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       'film-284',
     );
@@ -556,7 +632,7 @@ describe('App full integration', () => {
     // Hover a spine, open via ShelfPeekBar CTA, close via backdrop self-click
     await user.hover(screen.getByTestId('disc-spine-film-735'));
     await user.click(screen.getByTestId('shelf-peek-open-btn'));
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+    expect(await screen.findByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       'film-735',
     );
@@ -581,6 +657,7 @@ describe('App full integration', () => {
     expect(window.location.hash).toBe('#shelf');
 
     await user.click(screen.getByTestId('disc-spine-film-233'));
+    await screen.findByTestId('disc-case-modal');
     expect(getSearchParams().get('utm')).toBe('criterion');
     expect(getSearchParams().get('list')).toBe('closet-645');
     expect(getSearchParams().get('film')).toBe('film-233');
@@ -593,7 +670,7 @@ describe('App full integration', () => {
     expect(window.location.hash).toBe('#shelf');
   });
 
-  it('14. syncs active shelf and modal state on browser popstate events', () => {
+  it('14. syncs active shelf and modal state on browser popstate events', async () => {
     render(<App />);
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
@@ -609,7 +686,7 @@ describe('App full integration', () => {
       'data-list-id',
       'top10-214',
     );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+    expect(await screen.findByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       'film-150',
     );

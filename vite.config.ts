@@ -28,9 +28,14 @@ export default defineConfig({
             return 'react-vendor';
           }
 
+          if (normalized.endsWith('/src/data/featured.ts')) {
+            return 'featured-catalog';
+          }
+
           if (
             normalized.endsWith('/src/data/films.ts') ||
-            normalized.endsWith('/src/data/celebrityLists.ts')
+            normalized.endsWith('/src/data/celebrityLists.ts') ||
+            normalized.endsWith('/src/data/fullCatalog.ts')
           ) {
             return 'criterion-catalog';
           }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUpRight, Disc3, ExternalLink, Quote, Sparkles } from 'lucide-react';
 import type {
   CaseThickness,
@@ -52,6 +53,13 @@ export function FilmDetailsPanel({
   otherListsForFilm,
   onJumpToList,
 }: FilmDetailsPanelProps) {
+  const [expandedAlsoPickedKey, setExpandedAlsoPickedKey] = useState<string | null>(null);
+  const alsoPickedKey = `${list.id}::${film.id}`;
+  const showAllAlsoPicked = expandedAlsoPickedKey === alsoPickedKey;
+  const visibleOtherLists = showAllAlsoPicked
+    ? otherListsForFilm
+    : otherListsForFilm.slice(0, 12);
+
   const spineBadge = getEditionSpineBadge(film);
   const thicknessLabel = getThicknessLabel(film.caseThickness);
   const hasQuote = Boolean(pickEntry.quote && pickEntry.quote.trim().length > 0);
@@ -225,11 +233,29 @@ export function FilmDetailsPanel({
           data-testid="film-also-picked-section"
           className="space-y-2 rounded-xl border border-[var(--accent-gold)]/28 bg-[var(--accent-gold)]/[0.06] p-3.5"
         >
-          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--accent-gold)]">
-            也被以下影人选中 · Also Picked By
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--accent-gold)]">
+              也被以下影人选中 · Also Picked By ({otherListsForFilm.length})
+            </h3>
+            {otherListsForFilm.length > 12 ? (
+              <button
+                type="button"
+                data-testid="also-picked-toggle-btn"
+                onClick={() =>
+                  setExpandedAlsoPickedKey((prev) =>
+                    prev === alsoPickedKey ? null : alsoPickedKey,
+                  )
+                }
+                className="text-[11px] font-medium text-[var(--accent-gold)] underline decoration-[var(--accent-gold)]/50 underline-offset-2 hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                {showAllAlsoPicked
+                  ? '收起'
+                  : `展开全部 ${otherListsForFilm.length} 位`}
+              </button>
+            ) : null}
+          </div>
           <div className="flex flex-wrap gap-2">
-            {otherListsForFilm.map((otherList) => (
+            {visibleOtherLists.map((otherList) => (
               <button
                 key={otherList.id}
                 type="button"

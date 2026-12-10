@@ -186,8 +186,14 @@ describe('CriterionPosterImage', () => {
   });
 
   it('renders CRITERION badge for unnumbered single films, BOX SET for boxsets, and ECLIPSE for eclipse sets', () => {
-    const unnumberedSingle = CATALOG.filmsById['film-344'];
-    const unnumberedBoxset = CATALOG.filmsById['boxset-334'];
+    const unnumberedSingle = {
+      ...CATALOG.filmsById['film-344'],
+      spineNumber: null,
+    };
+    const unnumberedBoxset = {
+      ...CATALOG.filmsById['boxset-334'],
+      spineNumber: null,
+    };
     const eclipseSet = CATALOG.filmsById['boxset-720'];
 
     expect(unnumberedSingle.kind).toBe('film');

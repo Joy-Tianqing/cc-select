@@ -1,5 +1,5 @@
 import '../../styles/shelf-3d.css';
-import { useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,11 +14,13 @@ import type {
   CriterionFilm,
   ShelfViewMode,
 } from '../../types/criterion';
-import { getOtherListsForFilm } from '../../data';
 import { CelebrityPortrait } from '../browser/CelebrityCard';
 import { CoverRackGrid } from './CoverRackGrid';
 import { PhysicalDiscShelf } from './PhysicalDiscShelf';
 import { ShelfPeekBar } from './ShelfPeekBar';
+
+const EMPTY_LISTS: CelebrityPickList[] = [];
+const DEFAULT_GET_OTHER_LISTS = () => EMPTY_LISTS;
 
 export interface ActiveListStageProps {
   list: CelebrityPickList;
@@ -32,9 +34,14 @@ export interface ActiveListStageProps {
   onChangeShelfMode: (mode: ShelfViewMode) => void;
   onOpenFilm: (filmId: string, triggerEl?: HTMLElement | null) => void;
   onSelectList?: (listId: string) => void;
+  getOtherListsForFilm?: (
+    filmId: string,
+    excludeListId?: string,
+  ) => CelebrityPickList[];
+  onPrefetchModal?: () => void;
 }
 
-export function ActiveListStage({
+export const ActiveListStage = memo(function ActiveListStage({
   list,
   filmsById,
   shelfMode,
@@ -46,6 +53,8 @@ export function ActiveListStage({
   onChangeShelfMode,
   onOpenFilm,
   onSelectList,
+  getOtherListsForFilm = DEFAULT_GET_OTHER_LISTS,
+  onPrefetchModal,
 }: ActiveListStageProps) {
   const resolvedPicks = useMemo(() => {
     const sorted = [...list.picks].sort((a, b) => a.order - b.order);
@@ -100,34 +109,50 @@ export function ActiveListStage({
       : null;
   const activePeekFilmId = !listChanged ? shelfState.peekFilmId : null;
 
-  const handlePullFilm = (filmId: string) => {
-    setShelfState({
-      listId: list.id,
-      pulledFilmId: filmId,
-      peekFilmId: filmId,
-    });
-  };
+  const handlePullFilm = useCallback(
+    (filmId: string) => {
+      onPrefetchModal?.();
+      setShelfState({
+        listId: list.id,
+        pulledFilmId: filmId,
+        peekFilmId: filmId,
+      });
+    },
+    [list.id, onPrefetchModal],
+  );
 
-  const handleReleaseFilm = (filmId: string) => {
-    setShelfState((prev) => {
-      if (prev.listId !== list.id || prev.pulledFilmId !== filmId) {
-        return prev;
-      }
-      // Release physical pull while keeping peekFilmId intact so shelf-peek-open-btn stays clickable.
-      return {
-        ...prev,
-        pulledFilmId: null,
-      };
-    });
-  };
+  const handleReleaseFilm = useCallback(
+    (filmId: string) => {
+      setShelfState((prev) => {
+        if (prev.listId !== list.id || prev.pulledFilmId !== filmId) {
+          return prev;
+        }
+        // Release physical pull while keeping peekFilmId intact so shelf-peek-open-btn stays clickable.
+        return {
+          ...prev,
+          pulledFilmId: null,
+        };
+      });
+    },
+    [list.id],
+  );
 
-  const handlePeekFilm = (filmId: string) => {
-    setShelfState((prev) => ({
-      listId: list.id,
-      pulledFilmId: prev.listId === list.id ? prev.pulledFilmId : null,
-      peekFilmId: filmId,
-    }));
-  };
+  const handlePeekFilm = useCallback(
+    (filmId: string) => {
+      onPrefetchModal?.();
+      setShelfState((prev) => ({
+        listId: list.id,
+        pulledFilmId: prev.listId === list.id ? prev.pulledFilmId : null,
+        peekFilmId: filmId,
+      }));
+    },
+    [list.id, onPrefetchModal],
+  );
+
+  const getOtherListsForCurrent = useCallback(
+    (filmId: string) => getOtherListsForFilm(filmId, list.id),
+    [getOtherListsForFilm, list.id],
+  );
 
   const peekedPick = useMemo(() => {
     if (resolvedPicks.length === 0) return null;
@@ -222,10 +247,10 @@ export function ActiveListStage({
                   <span>Criterion 官方原页</span>
                 </a>
 
-                {list.vimeoUrl ? (
+                {list.vimeoUrl || list.youtubeUrl ? (
                   <a
                     data-testid="active-list-vimeo-link"
-                    href={list.vimeoUrl}
+                    href={list.vimeoUrl || list.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-criterion)]/45 bg-[var(--accent-criterion)]/12 px-3 py-1.5 text-xs font-medium text-[#ff9b94] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/22 hover:text-white"
@@ -342,7 +367,7 @@ export function ActiveListStage({
             <CoverRackGrid
               picks={resolvedPicks}
               selectedFilmId={selectedFilmId}
-              getOtherLists={(filmId) => getOtherListsForFilm(filmId, list.id)}
+              getOtherLists={getOtherListsForCurrent}
               onOpenFilm={onOpenFilm}
               onPeekFilm={handlePeekFilm}
               onSelectList={onSelectList}
@@ -355,10 +380,7 @@ export function ActiveListStage({
               entry={peekedPick.entry}
               listType={list.listType}
               celebrityName={list.celebrityName}
-              otherListsForFilm={getOtherListsForFilm(
-                peekedPick.film.id,
-                list.id,
-              )}
+              otherListsForFilm={getOtherListsForCurrent(peekedPick.film.id)}
               onOpenFilm={onOpenFilm}
               onSelectList={onSelectList}
             />
@@ -367,4 +389,4 @@ export function ActiveListStage({
       )}
     </section>
   );
-}
+});

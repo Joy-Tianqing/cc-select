@@ -5,13 +5,14 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * Strictly opaque-box: ZERO imports from src/.
  */
 export const KNOWN_CATALOG_FACTS = {
-  totalLists: 18,
-  closetPicksCount: 15,
-  top10Count: 3,
-  totalPicks: 211,
-  uniqueFilms: 179,
-  archiveClosetPicks: 427,
+  totalLists: 713,
+  closetPicksCount: 439,
+  top10Count: 274,
+  totalPicks: 6551,
+  uniqueFilms: 1207,
+  archiveClosetPicks: 439,
   archiveTop10Lists: 274,
+  gridPageSize: 18,
 } as const;
 
 export interface ErrorCollector {
@@ -82,7 +83,7 @@ export async function gotoApp(page: Page, queryOrPath = '/'): Promise<void> {
   }
 
   await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('gallery-header')).toBeVisible();
+  await expect(page.getByTestId('celebrity-rail')).toBeVisible();
   await expect(page.getByTestId('active-list-stage')).toBeVisible();
 
   const hasFilmParam = /[?&]film=/.test(targetUrl);

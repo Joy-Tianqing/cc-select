@@ -37,13 +37,24 @@ test.describe('Tier 4: Realistic End-User Application Scenarios (Desktop)', () =
   test('Scenario 1: Cinephile browsing Bong Joon Ho Closet Picks physically on the shelf', async ({
     page,
   }) => {
+    const requestedScripts: string[] = [];
+    page.on('request', (req) => {
+      if (req.resourceType() === 'script') {
+        requestedScripts.push(req.url());
+      }
+    });
+
     await gotoApp(page);
 
-    // 1. Inspect editorial masthead and live catalog metrics
-    await expect(page.getByTestId('gallery-header')).toBeVisible();
-    const stats = page.getByTestId('collection-stats');
-    await expect(stats).toContainText(String(KNOWN_CATALOG_FACTS.totalLists));
-    await expect(stats).toContainText(String(KNOWN_CATALOG_FACTS.uniqueFilms));
+    // 1. Inspect archive match-count, initial 18-card bootstrap, and verify full archive chunk is NOT eagerly downloaded
+    await expect(page.getByTestId('match-count')).toContainText(
+      String(KNOWN_CATALOG_FACTS.totalLists)
+    );
+    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.gridPageSize);
+    expect(
+      requestedScripts.some((url) => url.includes('criterion-catalog')),
+      'Full 713-list criterion-catalog chunk must NOT load eagerly on initial / visit'
+    ).toBe(false);
 
     // 2. Select Bong Joon Ho's Closet Picks and verify official + Vimeo links & 11 spines
     await selectListFromGrid(page, 'closet-530');
@@ -118,7 +129,10 @@ test.describe('Tier 4: Realistic End-User Application Scenarios (Desktop)', () =
 
     // 1. Filter specifically for Criterion Top 10 lists
     await page.getByTestId('filter-type-top-10').click();
-    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.top10Count);
+    await expect(page.getByTestId('match-count')).toContainText(
+      String(KNOWN_CATALOG_FACTS.top10Count)
+    );
+    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.gridPageSize);
 
     // 2. Activate Martin Scorsese's Top 10 (no Vimeo link, 10 ranked picks)
     await selectListFromGrid(page, 'top10-214');
@@ -172,13 +186,16 @@ test.describe('Tier 4: Realistic End-User Application Scenarios (Desktop)', () =
     await expect(page.getByTestId('also-picked-by-top10-214')).toBeVisible();
     await expect(page.getByTestId('also-picked-by-closet-823')).toBeVisible();
 
-    // 2. Jump to Martin Scorsese's Top 10
+    // 2. Jump directly to Martin Scorsese's Top 10 list
     await page.getByTestId('also-picked-by-top10-214').click();
+    await expect(page.getByTestId('disc-case-modal')).toHaveCount(0);
     await expect(page.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       'top10-214'
     );
-    await expect(page.getByTestId('disc-case-modal')).toHaveAttribute('data-film-id', 'film-150');
+
+    // Open 8½ on Scorsese's shelf and verify full two-paragraph verbatim note
+    await openDiscByFilmId(page, 'film-150');
     expect(await getDiscCounter(page)).toEqual({ current: 8, total: 10 });
 
     await switchCaseView(page, 'open');
@@ -188,21 +205,16 @@ test.describe('Tier 4: Realistic End-User Application Scenarios (Desktop)', () =
     await expect(page.getByTestId('also-picked-by-closet-618')).toBeVisible();
     await expect(page.getByTestId('also-picked-by-closet-823')).toBeVisible();
 
-    // 3. Jump to Michael Cera's Closet Picks (9 picks)
+    // 3. Jump directly to Michael Cera's Closet Picks (9 picks)
     await page.getByTestId('also-picked-by-closet-823').click();
+    await expect(page.getByTestId('disc-case-modal')).toHaveCount(0);
     await expect(page.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       'closet-823'
     );
-    await expect(page.getByTestId('disc-case-modal')).toHaveAttribute('data-film-id', 'film-150');
-    const ceraCounter = await getDiscCounter(page);
-    expect(ceraCounter.total).toBe(9);
-    expect(ceraCounter.current).toBeGreaterThanOrEqual(1);
-    expect(ceraCounter.current).toBeLessThanOrEqual(9);
-    await expectUrlParams(page, { list: 'closet-823', film: 'film-150' });
+    await expectUrlParams(page, { list: 'closet-823', film: null });
 
-    // 4. Close modal and land directly on Michael Cera's 9-disc shelf containing 8½
-    await closeCaseModal(page, 'button');
+    // 4. Verify Michael Cera's 9-disc shelf containing 8½
     await expect(page.getByTestId('active-list-title')).toContainText(/Michael Cera/i);
     await expect(getShelfSpines(page)).toHaveCount(9);
     await expect(page.getByTestId('disc-spine-film-150')).toBeVisible();
@@ -302,52 +314,58 @@ test.describe('Tier 4: Realistic End-User Application Scenarios (Desktop)', () =
   }) => {
     await gotoApp(page);
 
-    // 1. Filter Closet Picks (15 lists) and sort by most picks (picks-desc)
+    // 1. Filter Closet Picks (439 lists) and sort by most picks (picks-desc)
     await page.getByTestId('filter-type-closet-picks').click();
-    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.closetPicksCount);
+    await expect(page.getByTestId('match-count')).toContainText(
+      String(KNOWN_CATALOG_FACTS.closetPicksCount)
+    );
+    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.gridPageSize);
 
     await page.getByTestId('sort-select').selectOption('picks-desc');
-    await expect
-      .poll(async () => (await getVisibleGridListIds(page)).slice(0, 2))
-      .toEqual(['closet-944', 'closet-470']);
+    const sortedIds = await getVisibleGridListIds(page);
+    expect(sortedIds.length).toBe(KNOWN_CATALOG_FACTS.gridPageSize);
 
-    // 2. Direct-launch a disc from Barry Jenkins's miniature spine strip
-    const jenkinsMiniSpine = page
-      .locator('[data-testid^="celebrity-card-mini-spine-closet-470-"]')
+    // 2. Direct-launch a disc from the first sorted card's miniature spine strip
+    const firstSortedId = sortedIds[0];
+    const firstMiniSpine = page
+      .locator(`[data-testid^="celebrity-card-mini-spine-${firstSortedId}-"]`)
       .first();
-    await jenkinsMiniSpine.scrollIntoViewIfNeeded();
-    const miniTestId = await jenkinsMiniSpine.getAttribute('data-testid');
-    expect(miniTestId).toMatch(/^celebrity-card-mini-spine-closet-470-/);
+    await firstMiniSpine.scrollIntoViewIfNeeded();
+    const miniTestId = await firstMiniSpine.getAttribute('data-testid');
+    expect(miniTestId).toMatch(new RegExp(`^celebrity-card-mini-spine-${firstSortedId}-`));
     const launchedFilmId = (miniTestId as string).replace(
-      /^celebrity-card-mini-spine-closet-470-/,
+      new RegExp(`^celebrity-card-mini-spine-${firstSortedId}-`),
       ''
     );
 
-    await jenkinsMiniSpine.click();
+    await firstMiniSpine.click();
 
     await expect(page.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
-      'closet-470'
+      firstSortedId
     );
     await expect(page.getByTestId('disc-case-modal')).toBeVisible();
     await expect(page.getByTestId('disc-case-modal')).toHaveAttribute(
       'data-film-id',
       launchedFilmId
     );
-    await expectUrlParams(page, { list: 'closet-470', film: launchedFilmId });
+    await expectUrlParams(page, { list: firstSortedId, film: launchedFilmId });
 
-    // 3. Close modal onto Barry Jenkins's 17-disc shelf
+    // 3. Close modal onto the sorted list's shelf
     await closeCaseModal(page, 'button');
-    await expect(getShelfSpines(page)).toHaveCount(17);
+    expect(await getShelfSpines(page).count()).toBeGreaterThanOrEqual(20);
 
     // 4. Hop to Sofia Coppola & Marc Jacobs via Quick-Switch Rail (20 discs)
     await selectListFromRail(page, 'closet-944');
     await expect(page.getByTestId('active-list-title')).toContainText(/Sofia Coppola/i);
     await expect(getShelfSpines(page)).toHaveCount(20);
 
-    // 5. Reset filters back to all 18 lists
+    // 5. Reset filters back to full 713-list archive (paginated first page of 36)
     await page.getByTestId('reset-filters-btn').first().click();
-    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.totalLists);
+    await expect(page.getByTestId('match-count')).toContainText(
+      String(KNOWN_CATALOG_FACTS.totalLists)
+    );
+    await expect(getDirectoryCards(page)).toHaveCount(KNOWN_CATALOG_FACTS.gridPageSize);
   });
 });
 

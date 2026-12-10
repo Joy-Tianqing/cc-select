@@ -78,6 +78,7 @@ export interface CelebrityPickList {
   portraitUrl: string;                   // Verified official https://images.criterion.com/... (preserve .jpg/.png!)
   portraitFallbackS3Url: string;
   vimeoUrl?: string;                     // Normalized https://vimeo.com/<id>
+  youtubeUrl?: string;                   // Normalized https://www.youtube.com/watch?v=<id>
   introNote: string;                     // Official editorial summary / celebrity bio
   officialListUrl: string;               // Official https://www.criterion.com/...
   picks: CelebrityPickEntry[];

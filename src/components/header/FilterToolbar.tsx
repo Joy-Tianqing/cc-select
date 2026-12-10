@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { ArrowUpDown, RotateCcw, Search, X } from 'lucide-react';
+import { memo, useRef } from 'react';
+import { ArrowUpDown, Loader2, RotateCcw, Search, X } from 'lucide-react';
 import type {
   FilterState,
   PickListType,
@@ -18,6 +18,7 @@ export interface FilterToolbarProps {
   roles: RoleOption[];
   matchCount: number;
   totalCount: number;
+  isLoadingArchive?: boolean;
   onChange: (nextFilter: FilterState) => void;
   onReset: () => void;
 }
@@ -42,11 +43,12 @@ const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
   { value: 'name-asc', label: '姓名 A–Z' },
 ];
 
-export function FilterToolbar({
+export const FilterToolbar = memo(function FilterToolbar({
   filter,
   roles,
   matchCount,
   totalCount,
+  isLoadingArchive = false,
   onChange,
   onReset,
 }: FilterToolbarProps) {
@@ -138,10 +140,19 @@ export function FilterToolbar({
             <span
               data-testid="match-count"
               aria-live="polite"
-              className="cc-tabular rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
+              className="cc-tabular inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
             >
-              显示 <strong className="text-[var(--text-primary)]">{matchCount}</strong> /{' '}
-              {totalCount} 份
+              {isLoadingArchive ? (
+                <>
+                  <Loader2 size={12} className="animate-spin text-[var(--accent-criterion)]" aria-hidden="true" />
+                  <span>正在加载完整片库…</span>
+                </>
+              ) : (
+                <>
+                  显示 <strong className="text-[var(--text-primary)]">{matchCount}</strong> /{' '}
+                  {totalCount} 份
+                </>
+              )}
             </span>
 
             <button
@@ -232,4 +243,4 @@ export function FilterToolbar({
       </div>
     </section>
   );
-}
+});

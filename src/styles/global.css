@@ -90,6 +90,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Skip off-screen layout & paint work for large directory grids */
+.cc-card-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
 /* Respect user reduced-motion preference globally */
 @media (prefers-reduced-motion: reduce) {
   html {

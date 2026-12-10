@@ -12,7 +12,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG, getAvailableRoles, getListById } from '../data';
 import { getContrastRatio, getReadableTextColor } from '../utils/colorContrast';
-import { DEFAULT_FILTER_STATE } from '../utils/searchFilter';
+import {
+  DEFAULT_FILTER_STATE,
+  filterAndSortLists,
+} from '../utils/searchFilter';
 import type { CelebrityPickList, ShelfViewMode } from '../types/criterion';
 import { useClosetFilter } from '../hooks/useClosetFilter';
 import { GalleryHeader } from '../components/header/GalleryHeader';
@@ -39,6 +42,13 @@ function requireList(id: string): CelebrityPickList {
 }
 
 const NOOP = () => {};
+const TOTAL_LISTS = CATALOG.lists.length;
+const TOTAL_CLOSET_LISTS = CATALOG.lists.filter(
+  (l) => l.listType === 'closet-picks',
+).length;
+const TOTAL_TOP10_LISTS = CATALOG.lists.filter(
+  (l) => l.listType === 'top-10',
+).length;
 
 function FilterAndGridHarness({
   onSelectList = NOOP,
@@ -87,7 +97,7 @@ function FilterAndGridHarness({
 }
 
 describe('GalleryHeader', () => {
-  it('renders masthead, live MVP catalog metrics, and Criterion archive scale context', () => {
+  it('renders masthead, live catalog metrics, and Criterion archive scale context', () => {
     render(
       <GalleryHeader
         totalLists={CATALOG.archiveMetadata.mvpListsCount}
@@ -102,10 +112,10 @@ describe('GalleryHeader', () => {
 
     expect(header).toBeInTheDocument();
     expect(header).toHaveTextContent('明星选片典藏库');
-    expect(stats).toHaveTextContent('18');
-    expect(stats).toHaveTextContent('179');
-    expect(stats).toHaveTextContent('211');
-    expect(stats).toHaveTextContent('427+');
+    expect(stats).toHaveTextContent('713');
+    expect(stats).toHaveTextContent('1207');
+    expect(stats).toHaveTextContent('6551');
+    expect(stats).toHaveTextContent('439+');
     expect(stats).toHaveTextContent('274');
   });
 });
@@ -115,26 +125,44 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
     const user = userEvent.setup({ delay: null });
     render(<FilterAndGridHarness />);
 
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('reset-filters-btn')).toBeDisabled();
     expect(screen.queryByTestId('search-clear-btn')).not.toBeInTheDocument();
 
     // Search by Chinese celebrity name
+    const expectedBongCount = filterAndSortLists(
+      CATALOG.lists,
+      CATALOG.filmsById,
+      { ...DEFAULT_FILTER_STATE, query: '奉俊昊' },
+    ).length;
     const searchInput = screen.getByTestId('search-input');
     await user.type(searchInput, '奉俊昊');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('1 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${expectedBongCount} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-closet-530')).toBeInTheDocument();
     expect(screen.getByTestId('search-clear-btn')).toBeInTheDocument();
     expect(screen.getByTestId('reset-filters-btn')).toBeEnabled();
 
-    // Clear search button clears query and restores all 18 lists
+    // Clear search button clears query and restores all lists
     await user.click(screen.getByTestId('search-clear-btn'));
     expect(searchInput).toHaveValue('');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
 
-    // Search by Spine #2 (Seven Samurai -> closet-771)
+    // Search by Spine #2 (Seven Samurai -> includes closet-771)
+    const expectedSpine2Count = filterAndSortLists(
+      CATALOG.lists,
+      CATALOG.filmsById,
+      { ...DEFAULT_FILTER_STATE, query: '#2' },
+    ).length;
     await user.type(searchInput, '#2');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('1 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${expectedSpine2Count} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-closet-771')).toBeInTheDocument();
   });
 
@@ -142,8 +170,15 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
     const user = userEvent.setup({ delay: null });
     render(<FilterAndGridHarness />);
 
+    const expectedNolanCount = filterAndSortLists(
+      CATALOG.lists,
+      CATALOG.filmsById,
+      { ...DEFAULT_FILTER_STATE, query: 'Nolan' },
+    ).length;
     await user.type(screen.getByTestId('search-input'), 'Nolan');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('2 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${expectedNolanCount} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-closet-984')).toBeInTheDocument();
     expect(screen.getByTestId('celebrity-card-top10-191')).toBeInTheDocument();
   });
@@ -154,38 +189,70 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
 
     // List type filters
     await user.click(screen.getByTestId('filter-type-closet-picks'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('15 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_CLOSET_LISTS} / ${TOTAL_LISTS}`,
+    );
     await user.click(screen.getByTestId('filter-type-top-10'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('3 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_TOP10_LISTS} / ${TOTAL_LISTS}`,
+    );
     await user.click(screen.getByTestId('filter-type-all'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
 
     // Compound role filters MUST pass raw role strings (not slug) so matches > 0
+    const actorDirectorCount = CATALOG.lists.filter(
+      (l) => l.role === 'Actor & Director',
+    ).length;
     await user.click(screen.getByTestId('filter-role-actor-director'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('2 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${actorDirectorCount} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-closet-486')).toBeInTheDocument();
     expect(screen.getByTestId('celebrity-card-closet-647')).toBeInTheDocument();
 
+    const directorDesignerCount = CATALOG.lists.filter(
+      (l) => l.role === 'Director & Designer',
+    ).length;
     await user.click(screen.getByTestId('filter-role-director-designer'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('1 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${directorDesignerCount} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-card-closet-944')).toBeInTheDocument();
 
     await user.click(screen.getByTestId('filter-role-all'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
   });
 
-  it('sorts by picks-desc and name-asc and resets via toolbar without mutating DEFAULT_FILTER_STATE', async () => {
+  it('sorts by picks-desc and name-asc, paginates incrementally, and resets via toolbar without mutating DEFAULT_FILTER_STATE', async () => {
     const user = userEvent.setup({ delay: null });
     render(<FilterAndGridHarness />);
 
-    // Sort by picks-desc puts 20-pick Sofia Coppola & Marc Jacobs (closet-944) first
+    // Paginated initial render loads 18 cards and expands by 24 via load-more button
+    expect(
+      screen.getByTestId('celebrity-grid').querySelectorAll('article'),
+    ).toHaveLength(18);
+    await user.click(screen.getByTestId('grid-load-more-btn'));
+    expect(
+      screen.getByTestId('celebrity-grid').querySelectorAll('article'),
+    ).toHaveLength(42);
+
+    // Sort by picks-desc puts the list with the highest pick count first
+    const expectedPicksFirst = filterAndSortLists(
+      CATALOG.lists,
+      CATALOG.filmsById,
+      { ...DEFAULT_FILTER_STATE, sortBy: 'picks-desc' },
+    )[0];
     const sortSelect = screen.getByTestId('sort-select');
     await user.selectOptions(sortSelect, 'picks-desc');
     const gridAfterPicksSort = screen.getByTestId('celebrity-grid');
     const firstCardPicks = gridAfterPicksSort.querySelector('article');
     expect(firstCardPicks).toHaveAttribute(
       'data-testid',
-      'celebrity-card-closet-944',
+      `celebrity-card-${expectedPicksFirst.id}`,
     );
 
     // Sort by name-asc puts the alphabetically first celebrity first
@@ -213,7 +280,9 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
       sortBy: 'featured',
     });
     expect(sortSelect).toHaveValue('featured');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
   });
 
   it('shows empty-filter-state with unique reset-filters-btn in DOM and working empty reset button', async () => {
@@ -221,7 +290,9 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
     render(<FilterAndGridHarness />);
 
     await user.type(screen.getByTestId('search-input'), 'zzzz-no-such-film-999');
-    expect(screen.getByTestId('match-count')).toHaveTextContent('0 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `0 / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('empty-filter-state')).toBeInTheDocument();
     expect(screen.queryByTestId('celebrity-grid')).not.toBeInTheDocument();
 
@@ -229,13 +300,15 @@ describe('FilterToolbar + useClosetFilter + CelebrityGrid integration', () => {
     expect(screen.getAllByTestId('reset-filters-btn')).toHaveLength(1);
 
     await user.click(screen.getByTestId('empty-filter-reset-btn'));
-    expect(screen.getByTestId('match-count')).toHaveTextContent('18 / 18');
+    expect(screen.getByTestId('match-count')).toHaveTextContent(
+      `${TOTAL_LISTS} / ${TOTAL_LISTS}`,
+    );
     expect(screen.getByTestId('celebrity-grid')).toBeInTheDocument();
   });
 });
 
 describe('CelebrityRail', () => {
-  it('renders all 18 lists, distinguishes Christopher Nolan dual lists, exposes aria-current on active item only, and switches active list', async () => {
+  it('renders featured windowed rail with browse-all link, distinguishes Christopher Nolan dual lists, exposes aria-current on active item only, and switches active list', async () => {
     const user = userEvent.setup({ delay: null });
     const onSelectList = vi.fn();
 
@@ -249,6 +322,7 @@ describe('CelebrityRail', () => {
 
     const rail = screen.getByTestId('celebrity-rail');
     expect(rail).toBeInTheDocument();
+    expect(screen.getByTestId('celebrity-rail-browse-all')).toBeInTheDocument();
 
     const nolanCloset = screen.getByTestId('celebrity-rail-item-closet-984');
     const nolanTop10 = screen.getByTestId('celebrity-rail-item-top10-191');
@@ -438,7 +512,7 @@ describe('ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid & Shelf
     await user.click(screen.getByTestId('next-list-btn'));
     expect(onNextList).toHaveBeenCalledTimes(1);
 
-    // Check numbered spine (#697), Eclipse null spine (boxset-720), unnumbered film (film-344)
+    // Check numbered spines (#697, #48) and Eclipse null spine (boxset-720)
     const numberedSpine = screen.getByTestId('disc-spine-film-28594');
     expect(numberedSpine).toHaveAttribute('data-film-id', 'film-28594');
     expect(numberedSpine).toHaveAttribute('data-spine-number', '697');
@@ -450,9 +524,9 @@ describe('ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid & Shelf
     expect(eclipseSpine).toHaveAttribute('data-thickness', 'box-22mm');
     expect(eclipseSpine).toHaveTextContent('ECLIPSE');
 
-    const unnumberedFilmSpine = screen.getByTestId('disc-spine-film-344');
-    expect(unnumberedFilmSpine).toHaveAttribute('data-spine-number', '');
-    expect(unnumberedFilmSpine).toHaveTextContent('CC');
+    const blackOrpheusSpine = screen.getByTestId('disc-spine-film-344');
+    expect(blackOrpheusSpine).toHaveAttribute('data-spine-number', '48');
+    expect(blackOrpheusSpine).toHaveTextContent('#48');
 
     // Hovering a spine pulls it out and syncs ShelfPeekBar
     fireEvent.mouseEnter(eclipseSpine);
@@ -550,7 +624,7 @@ describe('ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid & Shelf
     expect(sevenSamuraiSpine).toHaveAttribute('data-thickness', 'triple-17mm');
     expect(sevenSamuraiSpine).toHaveAttribute('data-spine-number', '2');
 
-    // Christopher Nolan Closet Picks contains boxset-334 (SET mark)
+    // Christopher Nolan Closet Picks contains boxset-334 (The Killers, #176, box-22mm)
     rerender(
       <ActiveListStage
         list={nolanCloset}
@@ -565,7 +639,10 @@ describe('ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid & Shelf
         onOpenFilm={vi.fn()}
       />,
     );
-    expect(screen.getByTestId('disc-spine-boxset-334')).toHaveTextContent('SET');
+    const killersSpine = screen.getByTestId('disc-spine-boxset-334');
+    expect(killersSpine).toHaveAttribute('data-spine-number', '176');
+    expect(killersSpine).toHaveAttribute('data-thickness', 'box-22mm');
+    expect(killersSpine).toHaveTextContent('#176');
 
     // Locate the verified catalog list containing film-588 (gold #8c6929 -> #ffffff WCAG AA contrast)
     const mishimaList = CATALOG.lists.find((l) =>
@@ -1201,9 +1278,9 @@ describe('ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid & Shelf
     ).toHaveAttribute('data-has-pulled', 'false');
   });
 
-  it('guarantees >= 4.5:1 WCAG AA spine text contrast across all 179 real catalog films', () => {
+  it('guarantees >= 4.5:1 WCAG AA spine text contrast across all 1207 real catalog films', () => {
     const films = Object.values(CATALOG.filmsById);
-    expect(films).toHaveLength(179);
+    expect(films).toHaveLength(1207);
 
     const failures: string[] = [];
     for (const film of films) {

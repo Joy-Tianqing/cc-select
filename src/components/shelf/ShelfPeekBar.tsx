@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUpRight, Disc3 } from 'lucide-react';
 import type {
   CelebrityPickEntry,
@@ -26,6 +27,13 @@ export function ShelfPeekBar({
   onOpenFilm,
   onSelectList,
 }: ShelfPeekBarProps) {
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const peekKey = `${celebrityName}::${film.id}`;
+  const isExpanded = expandedKey === peekKey;
+  const visibleOtherLists = isExpanded
+    ? otherListsForFilm
+    : otherListsForFilm.slice(0, 6);
+
   const spineTag =
     film.spineNumber !== null
       ? `Spine #${film.spineNumber}`
@@ -151,7 +159,7 @@ export function ShelfPeekBar({
               <span className="text-[11px] text-[var(--text-muted)]">
                 也被选中：
               </span>
-              {otherListsForFilm.map((otherList) => (
+              {visibleOtherLists.map((otherList) => (
                 <button
                   key={otherList.id}
                   type="button"
@@ -168,6 +176,22 @@ export function ShelfPeekBar({
                   <ArrowUpRight size={11} aria-hidden="true" />
                 </button>
               ))}
+              {otherListsForFilm.length > 6 ? (
+                <button
+                  type="button"
+                  data-testid="peek-also-picked-toggle"
+                  onClick={() =>
+                    setExpandedKey((prev) =>
+                      prev === peekKey ? null : peekKey,
+                    )
+                  }
+                  className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)]/50 hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  {isExpanded
+                    ? '收起'
+                    : `+${otherListsForFilm.length - 6} 位`}
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
