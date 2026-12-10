@@ -1,0 +1,94 @@
+import type {
+  CelebrityPickEntry,
+  CriterionFilm,
+} from '../../types/criterion';
+import { CriterionPosterImage } from '../common/CriterionPosterImage';
+
+export interface CoverRackGridProps {
+  picks: Array<{ entry: CelebrityPickEntry; film: CriterionFilm }>;
+  selectedFilmId?: string | null;
+  onOpenFilm: (filmId: string, triggerEl?: HTMLElement | null) => void;
+  onPeekFilm?: (filmId: string) => void;
+}
+
+function getFormatBadgeLabel(film: CriterionFilm): string {
+  if (film.primaryFormat === '4K UHD + Blu-ray') return '4K UHD';
+  return film.primaryFormat;
+}
+
+export function CoverRackGrid({
+  picks,
+  selectedFilmId = null,
+  onOpenFilm,
+  onPeekFilm,
+}: CoverRackGridProps) {
+  return (
+    <div className="cover-rack-bay">
+      <div
+        data-testid="cover-rack-grid"
+        className="cover-rack-grid"
+        role="region"
+        aria-label="封面陈列视图"
+      >
+        {picks.map(({ entry, film }) => {
+          const isSelected = selectedFilmId === film.id;
+          const spineLabel =
+            film.spineNumber !== null
+              ? `#${film.spineNumber}`
+              : film.kind === 'eclipse'
+                ? 'ECLIPSE'
+                : film.kind === 'boxset'
+                  ? 'BOX SET'
+                  : 'CC';
+
+          return (
+            <button
+              key={film.id}
+              type="button"
+              data-testid={`cover-rack-card-${film.id}`}
+              data-film-id={film.id}
+              data-selected={isSelected ? 'true' : 'false'}
+              aria-haspopup="dialog"
+              aria-label={`查看 ${film.title} (${film.director}) 实体碟盒`}
+              onClick={(event) => onOpenFilm(film.id, event.currentTarget)}
+              onMouseEnter={() => onPeekFilm?.(film.id)}
+              onFocus={() => onPeekFilm?.(film.id)}
+              className="cover-rack-card"
+            >
+              {/* Translucent Scanavo Case Shell framing official 0.805 Criterion cover art */}
+              <div className="scanavo-rack-shell">
+                <CriterionPosterImage film={film} size="medium" eager />
+              </div>
+
+              {/* Metadata Footer (NEVER renders EditionSticker so case-edition-sticker stays unique to M3) */}
+              <div className="mt-2.5 flex flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {entry.rankLabel ? (
+                    <span className="cc-tabular rounded bg-[var(--accent-gold)]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-gold)]">
+                      #{entry.rankLabel}
+                    </span>
+                  ) : null}
+                  <span className="cc-tabular text-[10px] font-semibold text-[var(--text-secondary)]">
+                    {spineLabel}
+                  </span>
+                  <span className="ml-auto rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-1.5 py-0.5 text-[9.5px] font-medium tracking-wider uppercase text-[var(--text-muted)]">
+                    {getFormatBadgeLabel(film)}
+                  </span>
+                </div>
+
+                <h3 className="line-clamp-2 text-xs font-bold leading-snug text-[var(--text-primary)] sm:text-[13px]">
+                  {film.title}
+                </h3>
+
+                <p className="mt-auto truncate text-[11px] text-[var(--text-muted)]">
+                  {film.director}
+                  {film.year != null ? ` · ${film.year}` : ''}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

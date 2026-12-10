@@ -1,0 +1,136 @@
+import { Disc3 } from 'lucide-react';
+import type {
+  CelebrityPickEntry,
+  CriterionFilm,
+  PickListType,
+} from '../../types/criterion';
+import { CriterionPosterImage } from '../common/CriterionPosterImage';
+
+export interface ShelfPeekBarProps {
+  film: CriterionFilm;
+  entry: CelebrityPickEntry;
+  listType: PickListType;
+  celebrityName: string;
+  onOpenFilm: (filmId: string, triggerEl?: HTMLElement | null) => void;
+}
+
+export function ShelfPeekBar({
+  film,
+  entry,
+  listType,
+  celebrityName,
+  onOpenFilm,
+}: ShelfPeekBarProps) {
+  const spineTag =
+    film.spineNumber !== null
+      ? `Spine #${film.spineNumber}`
+      : film.kind === 'eclipse'
+        ? 'Eclipse Series'
+        : film.kind === 'boxset'
+          ? 'Box Set'
+          : 'Criterion Edition';
+
+  const metaLine = [
+    film.director,
+    film.year != null ? String(film.year) : null,
+    film.country ?? null,
+    film.runtimeMinutes != null ? `${film.runtimeMinutes} min` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const formatFallback = film.formats
+    .map((f) => `${f.format} · ${f.discs}D${f.srp ? ` (${f.srp})` : ''}`)
+    .join(' / ');
+
+  return (
+    <div
+      data-testid="shelf-peek-bar"
+      aria-live="polite"
+      className="flex flex-col gap-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between sm:p-4"
+    >
+      <div className="flex min-w-0 items-start gap-3.5">
+        {/* Mini Scanavo Cover Preview */}
+        <div className="w-14 shrink-0 overflow-hidden rounded-[4px] border border-[var(--scanavo-rim)] bg-[var(--bg-surface-elevated)] p-[2px] shadow-[var(--shadow-card)] sm:w-16">
+          <CriterionPosterImage film={film} size="small" eager />
+        </div>
+
+        {/* Film Metadata & Quote / Synopsis Teaser */}
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {listType === 'top-10' && entry.rankLabel ? (
+              <span className="cc-tabular rounded border border-[var(--accent-gold)]/45 bg-[var(--accent-gold)]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-gold)]">
+                Top 10 · #{entry.rankLabel}
+              </span>
+            ) : null}
+
+            <span className="cc-tabular rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-primary)]">
+              {spineTag}
+            </span>
+
+            {film.primaryFormat !== spineTag ? (
+              <span className="rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                {film.primaryFormat}
+              </span>
+            ) : null}
+
+            {film.directorApproved ? (
+              <span className="rounded border border-[#1f5ea8]/60 bg-[#1f5ea8]/20 px-1.5 py-0.5 text-[10px] font-medium text-[#9cc6f8]">
+                Director-Approved
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h3
+              data-testid="shelf-peek-title"
+              className="truncate text-sm font-bold text-[var(--text-primary)] sm:text-base"
+            >
+              {film.title}
+            </h3>
+            {film.titleZh ? (
+              <span className="truncate text-xs text-[var(--text-secondary)]">
+                {film.titleZh}
+              </span>
+            ) : null}
+          </div>
+
+          {metaLine ? (
+            <p className="truncate text-xs text-[var(--text-muted)]">
+              {metaLine}
+            </p>
+          ) : null}
+
+          {entry.quote ? (
+            <p className="line-clamp-2 font-serif text-xs italic leading-relaxed text-[var(--text-secondary)]">
+              “{entry.quote}”{' '}
+              <span className="not-italic text-[var(--text-muted)]">
+                — {celebrityName}
+              </span>
+            </p>
+          ) : film.synopsis ? (
+            <p className="line-clamp-1 text-xs text-[var(--text-secondary)]">
+              {film.synopsis}
+            </p>
+          ) : formatFallback ? (
+            <p className="cc-tabular truncate text-[11px] text-[var(--text-muted)]">
+              {formatFallback}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Inspect Physical Case CTA */}
+      <button
+        type="button"
+        data-testid="shelf-peek-open-btn"
+        aria-haspopup="dialog"
+        onClick={(event) => onOpenFilm(film.id, event.currentTarget)}
+        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent-criterion)]/75 bg-[#c42f25] px-4 py-2.5 text-xs font-semibold tracking-wide text-white shadow-sm transition-colors duration-[var(--duration-fast)] hover:bg-[#b0261d]"
+      >
+        <Disc3 size={15} aria-hidden="true" />
+        <span>查看实体碟盒</span>
+      </button>
+    </div>
+  );
+}

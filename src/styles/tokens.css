@@ -1,0 +1,128 @@
+:root {
+  /* =========================================================================
+     1. Surfaces — Dark Cinema Gallery & Warm Walnut Criterion Closet
+     ========================================================================= */
+  --bg-canvas: #0e0e10;                 /* Deep screening-room charcoal */
+  --bg-surface: #17171a;                /* Catalog card / toolbar surface */
+  --bg-surface-elevated: #202024;       /* Hover / modal details panel */
+  --bg-closet-bay: #1c1917;             /* Recessed warm Criterion Closet alcove */
+  --bg-closet-spotlight: radial-gradient(
+    ellipse 72% 58% at 50% 0%,
+    rgba(255, 224, 178, 0.14) 0%,
+    rgba(28, 25, 23, 0) 74%
+  );
+  --bg-modal-backdrop: rgba(8, 8, 10, 0.84);
+  --border-hairline: rgba(245, 243, 238, 0.11);
+  --border-subtle: rgba(245, 243, 238, 0.17);
+  --border-strong: rgba(245, 243, 238, 0.26);
+
+  /* =========================================================================
+     2. Physical Materials — Walnut Shelf, Archival Booklet & Clear Scanavo
+     ========================================================================= */
+  --shelf-wood-top: #4a3525;
+  --shelf-wood-mid: #3a291c;
+  --shelf-wood-front: #2a1d14;
+  --shelf-wood-gradient: linear-gradient(
+    180deg,
+    #4a3525 0%,
+    #3a291c 38%,
+    #2a1d14 100%
+  );
+  --shelf-wood-shadow: rgba(0, 0, 0, 0.72);
+
+  --paper-booklet: #f4efe6;             /* Archival cream cotton paper */
+  --paper-booklet-edge: #e3dacb;        /* Page-stack edge tint */
+  --paper-ink: #1a1918;                 /* 15.8:1 contrast on --paper-booklet */
+  --paper-ink-muted: #57524a;           /* 6.7:1 contrast on --paper-booklet */
+
+  --scanavo-rim: rgba(255, 255, 255, 0.22);
+  --scanavo-rim-highlight: rgba(255, 255, 255, 0.38);
+  --scanavo-tint: rgba(235, 244, 255, 0.08);
+  --scanavo-sheen: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 36%,
+    rgba(255, 255, 255, 0) 56%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+
+  /* =========================================================================
+     3. Editorial Ink, Brand Accents & Outer Shrinkwrap Edition Stickers
+     ========================================================================= */
+  --text-primary: #f5f3ee;              /* 17.5:1 on --bg-canvas */
+  --text-secondary: #b0aba2;            /* 8.3:1 on --bg-canvas */
+  --text-muted: #948e84;                /* >= 5.0:1 across all 3 dark surfaces */
+  --accent-criterion: #e03c31;          /* Criterion vermilion accent */
+  --accent-criterion-hover: #f04c41;
+  --accent-gold: #d6c38d;
+
+  --sticker-director-bg: #1f5ea8;       /* Authentic Director-Approved blue (6.5:1 w/ #fff) */
+  --sticker-director-ring: rgba(255, 255, 255, 0.78);
+  --sticker-4k-bg: #141416;             /* Authentic 4K UHD black-silver */
+  --sticker-4k-ring: #c8cdd4;           /* Metallic silver border */
+  --sticker-4k-accent: #e5e7eb;
+
+  /* =========================================================================
+     4. Typography Stacks (Offline-Safe Editorial Fallbacks)
+     ========================================================================= */
+  --font-sans: 'Montserrat', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', 'Cormorant Garamond', 'Noto Serif SC', Georgia,
+    'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  /* =========================================================================
+     5. Scanavo Case Geometry (171mm H x 135mm W x 14/17/22mm D)
+     ========================================================================= */
+  --scanavo-shell-ratio: 0.7895;        /* 135 / 171 clear polycarbonate shell */
+  --scanavo-art-ratio: 0.805;           /* 1288 / 1600 official Criterion cover art */
+
+  --spine-height: 284px;
+  --spine-width-14mm: 36px;             /* standard-14mm (1-2 discs) */
+  --spine-width-17mm: 42px;             /* triple-17mm (3 discs) */
+  --spine-width-22mm: 50px;             /* box-22mm (4+ discs / box sets) */
+
+  --case-width: 320px;
+  --case-height: 405px;                 /* 320 / 0.7895 */
+  --case-depth-14mm: 28px;
+  --case-depth-17mm: 34px;
+  --case-depth-22mm: 42px;
+  --case-depth: var(--case-depth-14mm);
+
+  /* =========================================================================
+     6. Z-Index Layers
+     ========================================================================= */
+  --z-base: 0;
+  --z-shelf-item: 10;
+  --z-shelf-pulled: 30;
+  --z-sticky: 40;
+  --z-header: 50;
+  --z-modal-backdrop: 90;
+  --z-modal: 100;
+  --z-tooltip: 120;
+
+  /* =========================================================================
+     7. Elevation & Shadows
+     ========================================================================= */
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.36);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --shadow-spine-rest: 2px 6px 12px rgba(0, 0, 0, 0.58);
+  --shadow-spine-pulled: 8px 18px 32px rgba(0, 0, 0, 0.78);
+  --shadow-case-3d: 0 28px 60px rgba(0, 0, 0, 0.72), 0 8px 20px rgba(0, 0, 0, 0.45);
+  --shadow-sticker: 0 2px 6px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+
+  /* =========================================================================
+     8. Focus Rings & Tactile Motion Curves
+     ========================================================================= */
+  --focus-ring-color: #f5f3ee;
+  --focus-ring-accent: rgba(224, 60, 49, 0.36);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flip: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-spine: 280ms;
+  --duration-flip: 620ms;
+}

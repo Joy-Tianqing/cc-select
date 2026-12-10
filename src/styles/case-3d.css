@@ -1,0 +1,970 @@
+/* ============================================================================
+ * Interactive 3D Scanavo Disc Case Viewer Styles (`M3-case-viewer-app`)
+ *
+ * Authentic Scanavo CR.14MM.FS proportions:
+ *   Outer clear polycarbonate shell: 135 × 171 mm (0.7895 ratio)
+ *   Inner Criterion cover sleeve:    129 × 160 mm (0.805 ratio)
+ *
+ * STRICT CSS 3D SAFETY RULE:
+ *   NEVER apply `overflow: hidden`, `opacity < 1`, `filter`, `backdrop-filter`,
+ *   `clip-path`, `mask`, or `isolation: isolate` on `.case-3d-stage`,
+ *   `.case-3d-tilter`, or `.case-3d-body` — any of these flattens `preserve-3d`.
+ *   Clip rounded corners, cover artwork, glare, and scroll areas strictly inside
+ *   planar leaf wrappers (`.case-face-shell`).
+ * ============================================================================ */
+
+.case-viewer-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.125rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 460px;
+  padding: 1.25rem 1.25rem 1rem;
+  background:
+    radial-gradient(
+      ellipse 78% 60% at 50% 34%,
+      rgba(255, 232, 198, 0.08) 0%,
+      rgba(23, 23, 26, 0) 70%
+    ),
+    linear-gradient(180deg, rgba(14, 14, 16, 0.96) 0%, rgba(20, 19, 22, 0.98) 100%);
+  user-select: none;
+}
+
+/* Segmented Front / Back / Open view control bar */
+.case-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(14, 14, 16, 0.78);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.case-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 36px;
+  padding: 0.375rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.case-view-tab:hover {
+  color: var(--text-primary);
+  background: rgba(245, 243, 238, 0.06);
+}
+
+.case-view-tab[aria-pressed='true'] {
+  color: var(--text-primary);
+  background: rgba(245, 243, 238, 0.14);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.case-view-tab-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.case-view-tab[aria-pressed='true'] .case-view-tab-kbd {
+  color: var(--text-primary);
+  background: rgba(224, 60, 49, 0.28);
+  border-color: rgba(224, 60, 49, 0.55);
+}
+
+/* ============================================================================
+ * 3D Perspective Stage & Two-Layer Transform Stack
+ * ============================================================================ */
+
+.case-3d-stage {
+  --case-width: 320px;
+  --case-height: 405px;
+  --case-depth: var(--case-depth-14mm);
+  --rim-y: calc(var(--case-height) * 0.032);
+  --rim-hinge: calc(var(--case-width) * 0.028);
+  --rim-lip: calc(var(--case-width) * 0.019);
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --drag-y: 0deg;
+  --glare-x: 28%;
+  --glare-y: 22%;
+  --glare-opacity: 0.15;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1.75rem 1.75rem;
+  perspective: 1400px;
+  perspective-origin: 50% 48%;
+  overflow: visible;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.case-3d-stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.case-thickness-standard-14mm {
+  --case-depth: var(--case-depth-14mm);
+}
+
+.case-thickness-triple-17mm {
+  --case-depth: var(--case-depth-17mm);
+}
+
+.case-thickness-box-22mm {
+  --case-depth: var(--case-depth-22mm);
+}
+
+/* Layer 1: Screen-space pointer tilt & horizontal drag preview (fast response) */
+.case-3d-tilter {
+  position: relative;
+  width: var(--case-width);
+  height: var(--case-height);
+  transform-style: preserve-3d;
+  overflow: visible;
+  opacity: 1;
+  filter: none;
+  clip-path: none;
+  isolation: auto;
+  transform:
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(calc(var(--tilt-y, 0deg) + var(--drag-y, 0deg)));
+  transition: transform 110ms ease-out;
+  will-change: transform;
+}
+
+.case-3d-tilter[data-dragging='true'] {
+  transition: none;
+}
+
+/* Layer 2: Smooth 180-degree front <-> back flip body
+ * Projective geometry note:
+ *   Left spine is at x = -160px with normal (-1, 0, 0). At perspective 1400px,
+ *   visibility threshold is atan(160/1400) = +6.52deg.
+ *   Using +14deg at rest guarantees the 3D Criterion left spine is genuinely
+ *   front-facing and clearly visible; 168deg (180 - 12) keeps the spine
+ *   visibly wrapping the right edge in back view. */
+.case-3d-body {
+  --case-half-depth: calc(var(--case-depth) / 2);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  overflow: visible;
+  opacity: 1;
+  filter: none;
+  clip-path: none;
+  isolation: auto;
+  transition: transform var(--duration-flip) var(--ease-flip);
+  will-change: transform;
+}
+
+.case-3d-body[data-view='front'] {
+  transform: rotateY(14deg);
+}
+
+.case-3d-body[data-view='back'] {
+  transform: rotateY(168deg);
+}
+
+/* Sibling ambient gallery floor shadow (never on preserve-3d ancestors!) */
+.case-floor-shadow {
+  width: calc(var(--case-width) * 0.88);
+  height: 26px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.34) 48%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  pointer-events: none;
+}
+
+/* ============================================================================
+ * 6-Face Cuboid Surfaces (Direct Children of .case-3d-body)
+ * ============================================================================ */
+
+.case-face {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.case-face--front {
+  inset: 0;
+  width: var(--case-width);
+  height: var(--case-height);
+  transform: translateZ(var(--case-half-depth));
+}
+
+.case-face--back {
+  inset: 0;
+  width: var(--case-width);
+  height: var(--case-height);
+  transform: rotateY(180deg) translateZ(var(--case-half-depth));
+}
+
+/* Left 3D Criterion Spine */
+.case-face--spine {
+  top: 0;
+  left: calc(var(--case-depth) / -2);
+  width: var(--case-depth);
+  height: var(--case-height);
+  transform: rotateY(-90deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 3px;
+  border-top: 1px solid var(--scanavo-rim-highlight);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  border-right: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.case-spine-cap {
+  width: 100%;
+  height: 11px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(220, 234, 248, 0.1) 50%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.case-spine-cap--bottom {
+  border-bottom: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.case-spine-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 26%,
+    rgba(0, 0, 0, 0.08) 78%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+.case-spine-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px;
+  gap: 8px;
+}
+
+.case-spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-height: 68%;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.case-spine-accent {
+  width: 56%;
+  height: 2px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.case-spine-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  opacity: 0.92;
+}
+
+/* Clear Polycarbonate Right Opening Edge */
+.case-face--right {
+  top: 0;
+  right: calc(var(--case-depth) / -2);
+  width: var(--case-depth);
+  height: var(--case-height);
+  transform: rotateY(90deg);
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(235, 244, 255, 0.22) 0%,
+    rgba(198, 214, 232, 0.1) 46%,
+    rgba(10, 12, 16, 0.45) 50%,
+    rgba(220, 234, 248, 0.14) 54%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.42);
+}
+
+.case-right-thumb-well {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.36) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(0, 0, 0, 0.36) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Clear Polycarbonate Top & Bottom Edges */
+.case-face--top {
+  left: 0;
+  top: calc(var(--case-depth) / -2);
+  width: var(--case-width);
+  height: var(--case-depth);
+  transform: rotateX(90deg);
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    rgba(240, 247, 255, 0.26) 0%,
+    rgba(215, 228, 242, 0.12) 34%,
+    rgba(28, 30, 34, 0.52) 50%,
+    rgba(225, 238, 252, 0.16) 72%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.35);
+}
+
+.case-face--bottom {
+  left: 0;
+  bottom: calc(var(--case-depth) / -2);
+  width: var(--case-width);
+  height: var(--case-depth);
+  transform: rotateX(-90deg);
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    rgba(195, 210, 226, 0.14) 0%,
+    rgba(18, 20, 24, 0.6) 50%,
+    rgba(205, 220, 236, 0.16) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* ============================================================================
+ * Planar Leaf Shells (Safe overflow: hidden clipping)
+ * ============================================================================ */
+
+.case-face-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(235, 244, 255, 0.05) 38%,
+      rgba(16, 17, 20, 0.88) 100%
+    );
+  border: 1px solid var(--scanavo-rim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset -1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.case-face-shell--front {
+  border-radius: 4px 8px 8px 4px;
+}
+
+.case-face-shell--back {
+  border-radius: 8px 4px 4px 8px;
+}
+
+/* Scanavo molded hinge crease & opening thumb notch */
+.case-hinge-crease {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(255, 255, 255, 0.26) 55%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+}
+
+.case-hinge-crease--left {
+  left: 5px;
+}
+
+.case-hinge-crease--right {
+  right: 5px;
+}
+
+.case-thumb-notch {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 36px;
+  z-index: 12;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.case-thumb-notch--right {
+  right: 0;
+  border-radius: 4px 0 0 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.case-thumb-notch--left {
+  left: 0;
+  border-radius: 0 4px 4px 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Front Cover Artwork Aperture (exact 0.805 inner sleeve inside 0.7895 shell) */
+.case-front-artwork {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--rim-y) var(--rim-lip) var(--rim-y) var(--rim-hinge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Polycarbonate Specular Glare Overlay */
+.case-specular-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at var(--glare-x, 28%) var(--glare-y, 22%),
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(255, 255, 255, 0.14) 26%,
+      rgba(255, 255, 255, 0) 60%
+    ),
+    var(--scanavo-sheen);
+  opacity: var(--glare-opacity, 0.15);
+  transition: opacity 140ms ease-out;
+}
+
+/* Back Cover Paper Sleeve */
+.case-back-artwork {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--rim-y) var(--rim-hinge) var(--rim-y) var(--rim-lip);
+  display: flex;
+}
+
+.case-back-sleeve {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 11px 12px 9px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #16161a 0%, #101013 100%);
+  color: #eae6de;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.case-back-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 243, 238, 0.22) transparent;
+}
+
+/* ============================================================================
+ * Open Case Gatefold Spread (Booklet + Optical Disc Tray)
+ * ============================================================================ */
+
+@keyframes case-spread-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.case-open-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr);
+  width: 100%;
+  max-width: 564px;
+  min-height: 376px;
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(235, 244, 255, 0.1) 0%,
+    rgba(22, 23, 27, 0.9) 100%
+  );
+  border: 1px solid var(--scanavo-rim);
+  box-shadow:
+    var(--shadow-case-3d),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  animation: case-spread-unfold 300ms var(--ease-tactile) both;
+}
+
+.case-open-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(16, 17, 20, 0.72) 100%
+  );
+}
+
+.case-open-hinge {
+  position: relative;
+  width: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(255, 255, 255, 0.22) 32%,
+    rgba(20, 22, 26, 0.65) 50%,
+    rgba(255, 255, 255, 0.22) 68%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Clear Polycarbonate Literature Retaining Clips */
+.case-booklet-clip {
+  position: absolute;
+  right: 8px;
+  width: 18px;
+  height: 44px;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 6px 2px 2px 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(235, 244, 255, 0.12) 65%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.case-booklet-clip--top {
+  top: 22%;
+}
+
+.case-booklet-clip--bottom {
+  bottom: 22%;
+}
+
+/* Archival Cream Criterion Booklet */
+.case-booklet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  padding: 15px 16px 13px;
+  border-radius: 2px 4px 4px 2px;
+  background-color: var(--paper-booklet);
+  color: var(--paper-ink);
+  box-shadow:
+    3px 5px 16px rgba(0, 0, 0, 0.48),
+    inset -4px 0 0 var(--paper-booklet-edge),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+/* ============================================================================
+ * Optical Disc & Rosette Hub
+ * ============================================================================ */
+
+@keyframes optical-disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.case-disc-well {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 224px;
+  height: 224px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(12, 13, 16, 0.68) 62%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.case-disc-rosette {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.34) 0deg 20deg,
+      rgba(20, 22, 26, 0.62) 20deg 45deg
+    );
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 0 6px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.optical-disc-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 196px;
+  height: 196px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 220ms var(--ease-tactile), box-shadow 220ms ease;
+}
+
+.optical-disc-btn:hover {
+  transform: scale(1.025);
+}
+
+.optical-disc-btn[data-spinning='true'] {
+  transform: scale(1.035);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+}
+
+.optical-disc-platter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 18px 22px 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.14),
+    inset 0 0 18px rgba(0, 0, 0, 0.38),
+    0 6px 18px rgba(0, 0, 0, 0.52);
+}
+
+.optical-disc-btn[data-spinning='true'] .optical-disc-platter {
+  animation: optical-disc-spin 2.6s linear infinite;
+}
+
+.optical-disc-iridescence {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 25deg,
+    rgba(255, 255, 255, 0.26) 0deg,
+    rgba(96, 210, 255, 0.22) 48deg,
+    rgba(192, 132, 252, 0.2) 96deg,
+    rgba(255, 255, 255, 0.06) 140deg,
+    rgba(250, 215, 130, 0.22) 195deg,
+    rgba(110, 231, 183, 0.2) 248deg,
+    rgba(255, 255, 255, 0.26) 310deg,
+    rgba(255, 255, 255, 0.26) 360deg
+  );
+  mix-blend-mode: screen;
+}
+
+.optical-disc-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    transparent 44%,
+    rgba(235, 244, 255, 0.24) 45%,
+    rgba(255, 255, 255, 0.36) 76%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+.optical-disc-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(14, 15, 18, 0.92) 0%,
+    rgba(30, 34, 40, 0.85) 68%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+}
+
+/* ============================================================================
+ * Short Desktop Viewport Scaling (e.g. 1280x720, 1366x768)
+ * Preserves exact Scanavo 135:171 outer ratio (268/339 = 0.7906) and
+ * 0.805 inner cover aperture without touching preserve-3d safety rules.
+ * ============================================================================ */
+
+@media (min-width: 768px) and (max-height: 780px) {
+  .case-viewer-stage {
+    min-height: 0;
+    padding: 0.75rem 1rem;
+    gap: 0.625rem;
+  }
+
+  .case-3d-stage {
+    --case-width: 268px;
+    --case-height: 339px;
+    --case-depth-14mm: 24px;
+    --case-depth-17mm: 29px;
+    --case-depth-22mm: 36px;
+    padding: 0.5rem 1.25rem 1rem;
+  }
+
+  .case-floor-shadow {
+    height: 20px;
+    margin-top: 10px;
+  }
+
+  .case-open-spread {
+    min-height: 316px;
+    max-height: 376px;
+  }
+
+  .case-open-panel {
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .case-booklet {
+    min-height: 0;
+    padding: 12px 14px 11px;
+  }
+
+  .case-disc-well {
+    width: 204px;
+    height: 204px;
+  }
+
+  .optical-disc-btn {
+    width: 178px;
+    height: 178px;
+  }
+}
+
+/* ============================================================================
+ * Responsive Mobile Layout (< 768px)
+ * ============================================================================ */
+
+@media (max-width: 767px) {
+  .case-viewer-stage {
+    min-height: 390px;
+    padding: 0.875rem 0.75rem 0.75rem;
+    gap: 0.875rem;
+  }
+
+  .case-view-tab {
+    min-height: 40px;
+    padding: 0.375rem 0.65rem;
+    font-size: 0.74rem;
+  }
+
+  .case-view-tab-kbd {
+    display: none;
+  }
+
+  .case-3d-stage {
+    --case-width: 248px;
+    --case-height: 314px;
+    --case-depth-14mm: 22px;
+    --case-depth-17mm: 26px;
+    --case-depth-22mm: 34px;
+    padding: 0.5rem 1rem 1.125rem;
+  }
+
+  .case-open-spread {
+    grid-template-columns: 1fr;
+    max-width: 340px;
+    min-height: auto;
+  }
+
+  .case-open-hinge {
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.5) 0%,
+      rgba(255, 255, 255, 0.22) 32%,
+      rgba(20, 22, 26, 0.65) 50%,
+      rgba(255, 255, 255, 0.22) 68%,
+      rgba(0, 0, 0, 0.5) 100%
+    );
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .case-booklet {
+    min-height: 220px;
+  }
+
+  .case-disc-well {
+    width: 192px;
+    height: 192px;
+  }
+
+  .optical-disc-btn {
+    width: 164px;
+    height: 164px;
+  }
+}
+
+/* ============================================================================
+ * Reduced Motion Accessibility
+ * ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .case-3d-tilter {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .case-3d-body {
+    transition-duration: 0.01ms !important;
+  }
+
+  .case-specular-glare {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+
+  .case-open-spread {
+    animation: none !important;
+  }
+
+  .optical-disc-platter,
+  .optical-disc-btn[data-spinning='true'] .optical-disc-platter {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .optical-disc-btn[data-spinning='true'] {
+    transform: none;
+    box-shadow:
+      0 0 0 2px var(--accent-criterion),
+      0 8px 20px rgba(0, 0, 0, 0.55);
+  }
+}

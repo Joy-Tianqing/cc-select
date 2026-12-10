@@ -1,0 +1,27 @@
+# Teamwork & local agent state (NEVER commit)
+.agents/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Test & coverage artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment & local overrides
+.env
+.env.*
+*.local
+
+# Tooling & OS noise
+.vite/
+.DS_Store
+npm-debug.log*

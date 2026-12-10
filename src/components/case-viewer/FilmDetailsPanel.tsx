@@ -1,0 +1,311 @@
+import { Disc3, ExternalLink, Quote, Sparkles } from 'lucide-react';
+import type {
+  CaseThickness,
+  CelebrityPickEntry,
+  CelebrityPickList,
+  CriterionFilm,
+} from '../../types/criterion';
+
+export interface FilmDetailsPanelProps {
+  titleId: string;
+  list: CelebrityPickList;
+  film: CriterionFilm;
+  pickEntry: CelebrityPickEntry;
+  pickIndex: number;
+  totalPicks: number;
+  otherListsForFilm: CelebrityPickList[];
+  onJumpToList: (listId: string, filmId: string) => void;
+}
+
+function getEditionSpineBadge(film: CriterionFilm): string {
+  if (film.spineNumber !== null) {
+    return `Spine #${film.spineNumber}`;
+  }
+  if (film.kind === 'eclipse') {
+    return 'ECLIPSE';
+  }
+  if (film.kind === 'boxset') {
+    return 'BOX SET';
+  }
+  return 'CRITERION';
+}
+
+function getThicknessLabel(thickness: CaseThickness): string {
+  switch (thickness) {
+    case 'triple-17mm':
+      return '17mm Triple Scanavo';
+    case 'box-22mm':
+      return '22mm Box Set';
+    case 'standard-14mm':
+    default:
+      return '14mm Scanavo';
+  }
+}
+
+export function FilmDetailsPanel({
+  titleId,
+  list,
+  film,
+  pickEntry,
+  pickIndex,
+  totalPicks,
+  otherListsForFilm,
+  onJumpToList,
+}: FilmDetailsPanelProps) {
+  const spineBadge = getEditionSpineBadge(film);
+  const thicknessLabel = getThicknessLabel(film.caseThickness);
+  const hasQuote = Boolean(pickEntry.quote && pickEntry.quote.trim().length > 0);
+
+  const metaChips: string[] = [];
+  if (film.year !== undefined && String(film.year).trim() !== '') {
+    metaChips.push(String(film.year));
+  }
+  if (film.country) {
+    metaChips.push(film.country);
+  }
+  if (typeof film.runtimeMinutes === 'number' && film.runtimeMinutes > 0) {
+    metaChips.push(`${film.runtimeMinutes} min`);
+  }
+  if (film.colorMode) {
+    metaChips.push(film.colorMode);
+  }
+  if (film.aspectRatio) {
+    metaChips.push(film.aspectRatio);
+  }
+  if (film.languages && film.languages.length > 0) {
+    metaChips.push(film.languages.join(' / '));
+  }
+
+  const synopsisText =
+    film.synopsis?.trim() ||
+    `${film.title}${film.year ? ` (${film.year})` : ''}, directed by ${film.director}. Official Criterion Collection ${film.primaryFormat} edition.`;
+
+  return (
+    <aside
+      data-testid="film-details-panel"
+      className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-5 sm:p-6 lg:border-t-0 lg:border-l"
+    >
+      {/* Edition Eyebrow Badges */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="cc-tabular inline-flex items-center rounded border border-[var(--border-strong)] bg-white/6 px-2 py-0.5 text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--text-primary)]">
+          {spineBadge}
+        </span>
+        <span className="inline-flex items-center rounded border border-[var(--border-subtle)] bg-black/30 px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          {film.primaryFormat}
+        </span>
+        {film.directorApproved ? (
+          <span
+            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-white"
+            style={{ backgroundColor: 'var(--sticker-director-bg)' }}
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Director-Approved
+          </span>
+        ) : null}
+        <span className="cc-tabular ml-auto text-[11px] font-medium text-[var(--text-muted)]">
+          {pickEntry.rankLabel
+            ? `Rank #${pickEntry.rankLabel}`
+            : `Pick ${pickIndex + 1} / ${totalPicks}`}
+        </span>
+      </div>
+
+      {/* Title & Director Block */}
+      <header className="space-y-1">
+        <h2
+          id={titleId}
+          className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {film.title}
+        </h2>
+        {film.titleZh && film.titleZh !== film.title ? (
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            {film.titleZh}
+          </p>
+        ) : null}
+        {film.originalTitle && film.originalTitle !== film.title ? (
+          <p
+            className="text-xs italic text-[var(--text-muted)]"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {film.originalTitle}
+          </p>
+        ) : null}
+        <p className="pt-1 text-sm text-[var(--text-secondary)]">
+          <span className="text-[var(--text-muted)]">Directed by </span>
+          <span className="font-medium text-[var(--text-primary)]">
+            {film.director}
+          </span>
+        </p>
+      </header>
+
+      {/* Official Metadata Chips */}
+      {metaChips.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {metaChips.map((chip, idx) => (
+            <span
+              key={`${idx}-${chip}`}
+              className="cc-tabular rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-secondary)]"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Formats & Scanavo Packaging Specs */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
+          发行规格 · Formats &amp; Packaging
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {film.formats.map((entry) => (
+            <div
+              key={`${entry.format}-${entry.discs}`}
+              className="cc-tabular inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+            >
+              <Disc3
+                className="h-3.5 w-3.5 text-[var(--accent-gold)]"
+                aria-hidden="true"
+              />
+              <span className="font-medium">{entry.format}</span>
+              <span className="text-[var(--text-muted)]">
+                · {entry.discs} {entry.discs === 1 ? 'disc' : 'discs'}
+              </span>
+              {entry.srp ? (
+                <span className="text-[var(--accent-gold)]">· {entry.srp}</span>
+              ) : null}
+            </div>
+          ))}
+          <div className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-black/25 px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]">
+            {thicknessLabel}
+          </div>
+        </div>
+      </section>
+
+      {/* Celebrity Selection Note / Quote Callout */}
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <Quote
+              className="h-3.5 w-3.5 text-[var(--accent-criterion)]"
+              aria-hidden="true"
+            />
+            <span>
+              {list.celebrityName}
+              {list.celebrityNameZh ? ` · ${list.celebrityNameZh}` : ''}
+            </span>
+          </div>
+          <span className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--text-secondary)]">
+            {list.listType === 'top-10' ? 'Top 10' : 'Closet Picks'}
+          </span>
+        </div>
+
+        {hasQuote ? (
+          <blockquote
+            className="text-[13px] italic leading-relaxed text-[var(--text-primary)]"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            “{pickEntry.quote}”
+          </blockquote>
+        ) : (
+          <div className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-[var(--text-primary)]">
+              入选 <strong>{list.listTitle}</strong>（{list.dateLabel}）
+              {pickEntry.rankLabel ? ` · Rank #${pickEntry.rankLabel}` : ''}
+            </p>
+            {list.introNote ? <p>{list.introNote}</p> : null}
+          </div>
+        )}
+      </section>
+
+      {/* Official Synopsis & Credits */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
+          官方简介 · Synopsis
+        </h3>
+        <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          {synopsisText}
+        </p>
+
+        {film.specialFeatures && film.specialFeatures.length > 0 ? (
+          <div className="pt-2">
+            <h4 className="mb-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
+              特别收录 · Special Edition Features
+            </h4>
+            <ul className="space-y-1 pl-4 text-xs leading-relaxed text-[var(--text-secondary)] list-disc">
+              {film.specialFeatures.map((feature, idx) => (
+                <li key={`${idx}-${feature}`}>{feature}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {film.coverArtist || film.essayAuthor ? (
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[var(--text-muted)]">
+            {film.coverArtist ? (
+              <span>
+                Cover Artist:{' '}
+                <strong className="font-medium text-[var(--text-secondary)]">
+                  {film.coverArtist}
+                </strong>
+              </span>
+            ) : null}
+            {film.essayAuthor ? (
+              <span>
+                Essay:{' '}
+                <strong className="font-medium text-[var(--text-secondary)]">
+                  {film.essayAuthor}
+                </strong>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+
+      {/* Cross-List Overlap ("Also Picked By") */}
+      {otherListsForFilm.length > 0 ? (
+        <section className="space-y-2 border-t border-[var(--border-hairline)] pt-4">
+          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
+            也被以下影人选中 · Also Picked By
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {otherListsForFilm.map((otherList) => (
+              <button
+                key={otherList.id}
+                type="button"
+                data-testid={`also-picked-by-${otherList.id}`}
+                onClick={() => onJumpToList(otherList.id, film.id)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-white/10 cursor-pointer"
+              >
+                <span>{otherList.celebrityName}</span>
+                {otherList.celebrityNameZh ? (
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {otherList.celebrityNameZh}
+                  </span>
+                ) : null}
+                <span className="rounded bg-white/8 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                  {otherList.listType === 'top-10' ? 'Top 10' : 'Closet'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Official Criterion Link */}
+      <div className="mt-auto border-t border-[var(--border-hairline)] pt-4">
+        <a
+          data-testid="film-official-link"
+          href={film.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-white/8 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)] hover:text-white"
+        >
+          <span>在 Criterion 官网查看 · View on Criterion.com</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </a>
+      </div>
+    </aside>
+  );
+}
