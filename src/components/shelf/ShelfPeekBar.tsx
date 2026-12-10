@@ -52,11 +52,11 @@ export function ShelfPeekBar({
     <div
       data-testid="shelf-peek-bar"
       aria-live="polite"
-      className="flex flex-col gap-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between sm:p-4"
+      className="flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between sm:gap-3.5 sm:p-4"
     >
-      <div className="flex min-w-0 items-start gap-3.5">
+      <div className="flex min-w-0 items-start gap-3 sm:gap-3.5">
         {/* Mini Scanavo Cover Preview */}
-        <div className="w-14 shrink-0 overflow-hidden rounded-[4px] border border-[var(--scanavo-rim)] bg-[var(--bg-surface-elevated)] p-[2px] shadow-[var(--shadow-card)] sm:w-16">
+        <div className="w-13 shrink-0 overflow-hidden rounded-[4px] border border-[var(--scanavo-rim)] bg-[var(--bg-surface-elevated)] p-[2px] shadow-[var(--shadow-card)] sm:w-16">
           <CriterionPosterImage film={film} size="small" eager />
         </div>
 
@@ -157,7 +157,7 @@ export function ShelfPeekBar({
                   type="button"
                   data-testid={`peek-also-picked-${otherList.id}`}
                   onClick={() => onSelectList(otherList.id)}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 cursor-pointer"
+                  className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-2.5 py-1 text-[11px] font-medium text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 active:scale-[0.98] sm:min-h-0 sm:py-0.5 cursor-pointer"
                 >
                   <span>
                     {otherList.celebrityNameZh || otherList.celebrityName}
@@ -179,7 +179,7 @@ export function ShelfPeekBar({
         data-testid="shelf-peek-open-btn"
         aria-haspopup="dialog"
         onClick={(event) => onOpenFilm(film.id, event.currentTarget)}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent-criterion)]/75 bg-[#c42f25] px-4 py-2.5 text-xs font-semibold tracking-wide text-white shadow-sm transition-colors duration-[var(--duration-fast)] hover:bg-[#b0261d]"
+        className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent-criterion)]/75 bg-[#c42f25] px-4 py-2.5 text-xs font-semibold tracking-wide text-white shadow-sm transition-all duration-[var(--duration-fast)] hover:bg-[#b0261d] active:scale-[0.99] sm:min-h-0 sm:w-auto"
       >
         <Disc3 size={15} aria-hidden="true" />
         <span>查看实体碟盒</span>

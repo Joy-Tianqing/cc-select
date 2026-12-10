@@ -59,7 +59,7 @@ export function FilterToolbar({
     filter.sortBy !== DEFAULT_FILTER_STATE.sortBy;
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-[var(--duration-fast)] ${
+    `inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-[var(--duration-fast)] active:scale-[0.98] sm:min-h-0 ${
       active
         ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)] shadow-sm'
         : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
@@ -68,11 +68,11 @@ export function FilterToolbar({
   return (
     <section
       aria-label="搜索与筛选影人片单"
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-card)] sm:p-4"
+      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)] sm:p-4"
     >
       {/* Row 1: Search Input + Sort + Match Count + Reset */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* Search Input */}
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+        {/* Search Input (16px on mobile to prevent iOS Safari focus zoom) */}
         <div className="relative flex-1 lg:max-w-xl">
           <Search
             size={16}
@@ -88,7 +88,7 @@ export function FilterToolbar({
             onChange={(e) => onChange({ ...filter, query: e.target.value })}
             placeholder="搜索影人、片名、导演或 Spine #"
             aria-label="搜索影人、电影、导演或 Spine 编号"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pr-9 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)]"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pr-10 pl-10 text-base leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] sm:pr-9 sm:text-sm"
           />
           {filter.query.length > 0 ? (
             <button
@@ -99,19 +99,19 @@ export function FilterToolbar({
                 onChange({ ...filter, query: '' });
                 searchInputRef.current?.focus();
               }}
-              className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)]"
+              className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] sm:right-2.5 sm:h-6 sm:w-6"
             >
-              <X size={14} aria-hidden="true" />
+              <X size={15} aria-hidden="true" />
             </button>
           ) : null}
         </div>
 
-        {/* Right Controls: Sort + Match Count + Reset */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
-          <div className="flex items-center gap-2">
+        {/* Right Controls: Single clean row on mobile (Sort + Match Count + Reset) */}
+        <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <label
               htmlFor="cc-sort-select"
-              className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]"
+              className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--text-muted)]"
             >
               <ArrowUpDown size={13} aria-hidden="true" />
               <span className="hidden sm:inline">排序</span>
@@ -124,7 +124,7 @@ export function FilterToolbar({
                 onChange({ ...filter, sortBy: e.target.value as SortOption })
               }
               aria-label="片单排序方式"
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] sm:min-h-0 sm:px-3 sm:py-2"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -134,13 +134,14 @@ export function FilterToolbar({
             </select>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <span
               data-testid="match-count"
               aria-live="polite"
-              className="cc-tabular rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
+              className="cc-tabular whitespace-nowrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-2 py-1.5 text-[11px] text-[var(--text-secondary)] sm:px-2.5 sm:text-xs"
             >
-              显示 <strong className="text-[var(--text-primary)]">{matchCount}</strong> /{' '}
+              <span className="hidden sm:inline">显示 </span>
+              <strong className="text-[var(--text-primary)]">{matchCount}</strong> /{' '}
               {totalCount} 份
             </span>
 
@@ -149,9 +150,9 @@ export function FilterToolbar({
               data-testid="reset-filters-btn"
               onClick={onReset}
               disabled={!hasResettableChange}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-[var(--duration-fast)] ${
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-[var(--duration-fast)] sm:min-h-0 sm:gap-1.5 sm:px-3 ${
                 hasResettableChange
-                  ? 'border-[var(--accent-criterion)]/60 bg-[var(--accent-criterion)]/15 text-[var(--text-primary)] hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/25'
+                  ? 'border-[var(--accent-criterion)]/60 bg-[var(--accent-criterion)]/15 text-[var(--text-primary)] hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/25 active:scale-[0.98]'
                   : 'cursor-not-allowed border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] opacity-55'
               }`}
             >
@@ -162,12 +163,12 @@ export function FilterToolbar({
         </div>
       </div>
 
-      {/* Row 2: List Type Pills + Role Pills */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3">
+      {/* Row 2: List Type Pills + Horizontally Swipeable Role Pills on Mobile */}
+      <div className="mt-2.5 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-2.5 sm:mt-3 sm:flex-row sm:flex-wrap sm:items-center sm:pt-3">
         <div
           role="group"
           aria-label="按片单类型筛选"
-          className="flex flex-wrap items-center gap-1.5"
+          className="cc-no-scrollbar flex items-center gap-1.5 overflow-x-auto overscroll-x-contain sm:flex-wrap sm:overflow-visible"
         >
           {LIST_TYPE_OPTIONS.map((opt) => {
             const active = filter.listType === opt.value;
@@ -191,43 +192,49 @@ export function FilterToolbar({
           className="mx-1 hidden h-5 w-px bg-[var(--border-hairline)] sm:block"
         />
 
-        <div
-          role="group"
-          aria-label="按影人身份筛选"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <button
-            type="button"
-            data-testid="filter-role-all"
-            aria-pressed={filter.role === 'all'}
-            onClick={() => onChange({ ...filter, role: 'all' })}
-            className={pillClass(filter.role === 'all')}
+        <div className="relative min-w-0 sm:static">
+          <div
+            role="group"
+            aria-label="按影人身份筛选"
+            className="cc-no-scrollbar flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pr-5 sm:flex-wrap sm:overflow-visible sm:pr-0"
           >
-            全部身份
-          </button>
+            <button
+              type="button"
+              data-testid="filter-role-all"
+              aria-pressed={filter.role === 'all'}
+              onClick={() => onChange({ ...filter, role: 'all' })}
+              className={pillClass(filter.role === 'all')}
+            >
+              全部身份
+            </button>
 
-          {roles.map((item) => {
-            const active = filter.role === item.role;
-            return (
-              <button
-                key={item.role}
-                type="button"
-                data-testid={`filter-role-${toRoleSlug(item.role)}`}
-                aria-pressed={active}
-                onClick={() => onChange({ ...filter, role: item.role })}
-                className={pillClass(active)}
-              >
-                <span>{item.roleZh}</span>
-                <span
-                  className={`cc-tabular text-[10px] ${
-                    active ? 'opacity-80' : 'text-[var(--text-muted)]'
-                  }`}
+            {roles.map((item) => {
+              const active = filter.role === item.role;
+              return (
+                <button
+                  key={item.role}
+                  type="button"
+                  data-testid={`filter-role-${toRoleSlug(item.role)}`}
+                  aria-pressed={active}
+                  onClick={() => onChange({ ...filter, role: item.role })}
+                  className={pillClass(active)}
                 >
-                  {item.count}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{item.roleZh}</span>
+                  <span
+                    className={`cc-tabular text-[10px] ${
+                      active ? 'opacity-80' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 bottom-0 w-6 bg-gradient-to-l from-[var(--bg-surface)] to-transparent sm:hidden"
+          />
         </div>
       </div>
     </section>

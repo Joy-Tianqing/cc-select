@@ -67,7 +67,7 @@ export function CelebrityGrid({
       ) : (
         <div
           data-testid="celebrity-grid"
-          className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+          className="grid grid-cols-1 gap-3.5 sm:gap-5 md:grid-cols-2 xl:grid-cols-3"
         >
           {lists.map((list) => (
             <CelebrityCard

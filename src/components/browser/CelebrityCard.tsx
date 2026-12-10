@@ -68,8 +68,8 @@ function CelebrityPortraitInner({
     size === 'sm'
       ? 'h-7 w-7 rounded-full text-[10px]'
       : size === 'lg'
-        ? 'h-16 w-16 rounded-xl text-base sm:h-[72px] sm:w-[72px]'
-        : 'h-13 w-13 rounded-lg text-xs';
+        ? 'h-12 w-12 rounded-lg text-sm sm:h-[72px] sm:w-[72px] sm:rounded-xl sm:text-base'
+        : 'h-12 w-12 rounded-lg text-xs sm:h-13 sm:w-13';
 
   const handleError = () => {
     if (
@@ -155,11 +155,11 @@ export interface CelebrityCardProps {
 function getMiniSpineWidthClass(thickness: CriterionFilm['caseThickness']): string {
   switch (thickness) {
     case 'box-22mm':
-      return 'w-[22px]';
+      return 'w-[26px] sm:w-[22px]';
     case 'triple-17mm':
-      return 'w-[18px]';
+      return 'w-[22px] sm:w-[18px]';
     default:
-      return 'w-[15px]';
+      return 'w-[19px] sm:w-[15px]';
   }
 }
 
@@ -212,9 +212,9 @@ export const CelebrityCard = memo(function CelebrityCard({
         data-card-interactive="true"
         aria-pressed={isActive}
         onClick={() => onSelectList(list.id)}
-        className="flex flex-1 flex-col gap-3 rounded-t-xl p-4 pb-3.5 text-left"
+        className="flex flex-1 flex-col gap-2.5 rounded-t-xl p-3.5 pb-3 text-left sm:gap-3 sm:p-4 sm:pb-3.5"
       >
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3 sm:gap-3.5">
           <CelebrityPortrait list={list} size="md" />
 
           <div className="min-w-0 flex-1">
@@ -244,7 +244,7 @@ export const CelebrityCard = memo(function CelebrityCard({
             </div>
 
             {/* Celebrity Name & Role */}
-            <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-[var(--text-primary)]">
+            <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-[var(--text-primary)] sm:text-base">
               {list.celebrityName}
             </h3>
 
@@ -277,9 +277,13 @@ export const CelebrityCard = memo(function CelebrityCard({
       </button>
 
       {/* Bottom Sibling Region — Miniature Recessed Physical Criterion Spine Strip */}
-      <div className="rounded-b-xl border-t border-[var(--border-hairline)] bg-[var(--bg-closet-bay)]/95 px-3.5 pt-2 pb-3">
-        {/* Non-clipped hover/focus readout above mini spines */}
-        <div className="flex h-5 items-center justify-between gap-2 overflow-hidden">
+      <div className="rounded-b-xl border-t border-[var(--border-hairline)] bg-[var(--bg-closet-bay)]/95 px-3 pt-1.5 pb-2.5 sm:px-3.5 sm:pt-2 sm:pb-3">
+        {/* Non-clipped hover/focus readout above mini spines (collapsed when idle on mobile) */}
+        <div
+          className={`flex items-center justify-between gap-2 overflow-hidden ${
+            hoveredFilm ? 'h-5' : 'h-0 sm:h-5'
+          }`}
+        >
           {hoveredFilm ? (
             <>
               <span className="truncate text-[11px] font-medium text-[var(--text-primary)]">
@@ -302,7 +306,7 @@ export const CelebrityCard = memo(function CelebrityCard({
         <div
           role="group"
           aria-label={`${list.celebrityName} 选片迷你书脊`}
-          className="flex items-end gap-[3px] overflow-x-auto pt-2 pb-1"
+          className="cc-no-scrollbar flex items-end gap-[4px] overflow-x-auto overscroll-x-contain pt-1.5 pb-1 sm:gap-[3px] sm:pt-2"
         >
           {resolvedFilms.map((film) => {
             const textColor = getReadableTextColor(
@@ -352,7 +356,7 @@ export const CelebrityCard = memo(function CelebrityCard({
                   color: textColor,
                   boxShadow: '1px 2px 5px rgba(0, 0, 0, 0.5)',
                 }}
-                className={`flex h-[56px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-[2px] border border-white/15 px-[1px] py-[3px] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-tactile)] hover:-translate-y-1.5 focus-visible:-translate-y-1.5 ${getMiniSpineWidthClass(film.caseThickness)}`}
+                className={`flex h-[60px] shrink-0 flex-col items-center justify-between overflow-hidden rounded-[2px] border border-white/15 px-[1px] py-[3px] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-tactile)] hover:-translate-y-1.5 focus-visible:-translate-y-1.5 active:-translate-y-1 sm:h-[56px] ${getMiniSpineWidthClass(film.caseThickness)}`}
               >
                 <CriterionLogoC size={8} className="shrink-0 opacity-85" />
                 <span

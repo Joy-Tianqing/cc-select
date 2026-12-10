@@ -50,6 +50,7 @@
   z-index: 2;
   overflow-x: auto;
   overflow-y: visible;
+  overscroll-behavior-x: contain;
   padding: 46px 32px 16px;
   scroll-padding-inline: 36px;
   -webkit-overflow-scrolling: touch;
@@ -421,12 +422,24 @@
     background-color var(--duration-fast) ease;
 }
 
-.cover-rack-card:hover,
+@media (hover: hover) {
+  .cover-rack-card:hover {
+    transform: translate3d(0, -6px, 0);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
 .cover-rack-card:focus-visible {
   transform: translate3d(0, -6px, 0);
   border-color: var(--border-strong);
   background: rgba(255, 255, 255, 0.045);
   box-shadow: var(--shadow-card-hover);
+}
+
+.cover-rack-card:active {
+  transform: scale(0.985);
 }
 
 .cover-rack-card[data-selected='true'] {
@@ -487,13 +500,31 @@
 
 /* 6. Responsive Mobile & Narrow Tablet Adjustments */
 @media (max-width: 767px) {
+  .closet-bay {
+    border-radius: 12px;
+  }
+
   .closet-shelf-scroll {
-    padding: 40px 16px 14px;
+    padding: 32px 14px 12px;
+    scroll-padding-inline: 20px;
     scroll-snap-type: x proximity;
   }
 
   .closet-shelf-track {
-    padding-inline: 10px;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .closet-plank {
+    border-radius: 0 0 11px 11px;
+  }
+
+  .closet-plank-top {
+    height: 9px;
+  }
+
+  .closet-plank-front {
+    height: 15px;
   }
 
   .disc-spine-slot {
@@ -501,20 +532,61 @@
   }
 
   .disc-spine-btn {
-    height: 248px;
+    --spine-width-14mm: 38px;
+    --spine-width-17mm: 44px;
+    --spine-width-22mm: 52px;
+    --peek-depth: 108px;
+    height: 234px;
   }
 
   .disc-spine-cover-peek-inner {
-    width: calc(248px * var(--scanavo-art-ratio));
+    width: calc(234px * var(--scanavo-art-ratio));
   }
 
   .cover-rack-bay {
-    padding: 14px;
+    padding: 12px;
+    border-radius: 12px;
   }
 
   .cover-rack-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
+  }
+
+  .cover-rack-card {
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  .scanavo-rack-shell {
+    padding: 4px 4px 4px 8px;
+    border-radius: 5px;
+  }
+}
+
+@media (max-width: 380px), (max-width: 767px) and (max-height: 700px) {
+  .closet-shelf-scroll {
+    padding: 28px 12px 10px;
+  }
+
+  .disc-spine-btn {
+    height: 214px;
+  }
+
+  .disc-spine-cover-peek-inner {
+    width: calc(214px * var(--scanavo-art-ratio));
+  }
+
+  .cover-rack-bay {
+    padding: 10px;
+  }
+
+  .cover-rack-grid {
+    gap: 8px;
+  }
+
+  .cover-rack-card {
+    padding: 7px;
   }
 }
 
