@@ -181,7 +181,7 @@ export const CelebrityGrid = memo(function CelebrityGrid({
               type="button"
               data-testid="empty-filter-reset-btn"
               onClick={onResetFilters}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/20"
+              className="mt-5 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/20 sm:min-h-0"
             >
               <RotateCcw size={13} aria-hidden="true" />
               <span>重置筛选条件</span>
@@ -192,7 +192,7 @@ export const CelebrityGrid = memo(function CelebrityGrid({
         <>
           <div
             data-testid="celebrity-grid"
-            className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+            className="grid grid-cols-1 gap-3.5 sm:gap-5 md:grid-cols-2 xl:grid-cols-3"
           >
             {visibleLists.map((list) => (
               <CelebrityCard
@@ -219,7 +219,7 @@ export const CelebrityGrid = memo(function CelebrityGrid({
                 data-testid="grid-load-more-btn"
                 disabled={isLoadingArchive}
                 onClick={handleLoadMore}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/20 disabled:opacity-60"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)]/20 active:scale-[0.99] disabled:opacity-60 sm:min-h-0 sm:w-auto"
               >
                 {isLoadingArchive ? (
                   <>

@@ -90,7 +90,7 @@ export const CelebrityRail = memo(function CelebrityRail({
     >
       <div
         ref={scrollContainerRef}
-        className="flex items-center gap-2 overflow-x-auto pb-1.5"
+        className="cc-no-scrollbar flex snap-x snap-proximity items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1 pr-6 sm:gap-2 sm:pb-1.5 sm:pr-0"
       >
         {visibleRailLists.map((list) => {
           const isActive = list.id === activeListId;
@@ -113,7 +113,7 @@ export const CelebrityRail = memo(function CelebrityRail({
               aria-pressed={isActive}
               aria-label={`${list.celebrityName} — ${list.listTitle} (${list.picks.length} picks)`}
               onClick={() => onSelectList(list.id)}
-              className={`group inline-flex shrink-0 items-center gap-2 rounded-full border py-1.5 pr-3 pl-1.5 text-left transition-all duration-[var(--duration-fast)] ${
+              className={`group inline-flex min-h-[38px] shrink-0 snap-center items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1 text-left transition-all duration-[var(--duration-fast)] active:scale-[0.98] sm:min-h-0 sm:gap-2 sm:py-1.5 sm:pr-3 sm:pl-1.5 ${
                 isActive
                   ? 'border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-card)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface-elevated)]/70 hover:text-[var(--text-primary)]'
@@ -156,7 +156,7 @@ export const CelebrityRail = memo(function CelebrityRail({
             href="#celebrity-directory-heading"
             data-testid="celebrity-rail-browse-all"
             onClick={() => onBrowseAll?.()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[38px] shrink-0 snap-center items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:min-h-0"
           >
             <span className="cc-tabular whitespace-nowrap">
               全部 {effectiveTotal} 份目录
@@ -165,6 +165,12 @@ export const CelebrityRail = memo(function CelebrityRail({
           </a>
         ) : null}
       </div>
+
+      {/* Subtle right-edge scroll affordance fade on mobile */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 bottom-1 w-8 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent sm:hidden"
+      />
     </nav>
   );
 });

@@ -68,17 +68,17 @@ export function CoverRackGrid({
                 </div>
 
                 {/* Metadata Footer (NEVER renders EditionSticker so case-edition-sticker stays unique to M3) */}
-                <div className="mt-2.5 flex flex-1 flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="mt-2 flex flex-1 flex-col gap-1 sm:mt-2.5">
+                  <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                     {entry.rankLabel ? (
-                      <span className="cc-tabular rounded bg-[var(--accent-gold)]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-gold)]">
+                      <span className="cc-tabular rounded bg-[var(--accent-gold)]/18 px-1 py-0.5 text-[9.5px] font-semibold text-[var(--accent-gold)] sm:px-1.5 sm:text-[10px]">
                         #{entry.rankLabel}
                       </span>
                     ) : null}
                     <span className="cc-tabular text-[10px] font-semibold text-[var(--text-secondary)]">
                       {spineLabel}
                     </span>
-                    <span className="ml-auto rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-1.5 py-0.5 text-[9.5px] font-medium tracking-wider uppercase text-[var(--text-muted)]">
+                    <span className="ml-auto rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-1 py-0.5 text-[9px] font-medium tracking-wider uppercase text-[var(--text-muted)] sm:px-1.5 sm:text-[9.5px]">
                       {getFormatBadgeLabel(film)}
                     </span>
                   </div>
@@ -108,9 +108,9 @@ export function CoverRackGrid({
                       type="button"
                       data-testid={`cover-also-picked-${film.id}-${otherList.id}`}
                       onClick={() => onSelectList(otherList.id)}
-                      className="inline-flex items-center gap-0.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 cursor-pointer"
+                      className="inline-flex min-h-[26px] items-center gap-0.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/10 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 active:scale-[0.98] sm:min-h-0 cursor-pointer"
                     >
-                      <span className="max-w-[96px] truncate">
+                      <span className="max-w-[92px] truncate">
                         {otherList.celebrityNameZh || otherList.celebrityName}
                       </span>
                       <ArrowUpRight size={10} aria-hidden="true" />

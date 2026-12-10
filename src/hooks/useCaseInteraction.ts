@@ -284,10 +284,12 @@ export function useCaseInteraction({
       movedBeyondSlop: false,
     };
 
-    try {
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    } catch {
-      // jsdom / unsupported environments ignore pointer capture
+    if (e.pointerType !== 'touch') {
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // jsdom / unsupported environments ignore pointer capture
+      }
     }
   }, []);
 
@@ -308,6 +310,13 @@ export function useCaseInteraction({
         if (Math.abs(dx) > DRAG_SLOP_PX && Math.abs(dx) > Math.abs(dy)) {
           if (!isDragging) {
             setIsDragging(true);
+            if (e.pointerType === 'touch') {
+              try {
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+              } catch {
+                // Ignore unsupported pointer capture
+              }
+            }
           }
           if (stageEl && !prefersReducedMotion) {
             const previewDeg = clamp(

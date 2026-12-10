@@ -91,7 +91,7 @@ export function FilmDetailsPanel({
   return (
     <aside
       data-testid="film-details-panel"
-      className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-5 sm:p-6 lg:border-t-0 lg:border-l"
+      className="flex min-h-0 min-w-0 flex-col gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:gap-5 sm:p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l"
     >
       {/* Edition Eyebrow Badges */}
       <div className="flex flex-wrap items-center gap-2">
@@ -261,7 +261,7 @@ export function FilmDetailsPanel({
                 type="button"
                 data-testid={`also-picked-by-${otherList.id}`}
                 onClick={() => onJumpToList(otherList.id, film.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/45 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/15 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/45 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/15 active:scale-[0.98] sm:min-h-0 cursor-pointer"
               >
                 <span>{otherList.celebrityName}</span>
                 {otherList.celebrityNameZh ? (
@@ -391,7 +391,7 @@ export function FilmDetailsPanel({
           href={film.officialUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-white/8 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)] hover:text-white"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-white/8 px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-[var(--accent-criterion)] hover:text-white active:scale-[0.99] sm:min-h-0"
         >
           <span>在 Criterion 官网查看 · View on Criterion.com</span>
           <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

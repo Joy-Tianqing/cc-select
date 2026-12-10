@@ -45,7 +45,7 @@ export function CaseFrontFace({ film, isActive }: CaseFrontFaceProps) {
         {/* Outer shrinkwrap circular sticker (renders data-testid="case-edition-sticker" when 4K UHD or Director-Approved) */}
         <EditionSticker
           film={film}
-          className="absolute top-3.5 right-3.5 z-20"
+          className="absolute top-2.5 right-2.5 z-20 sm:top-3.5 sm:right-3.5"
         />
       </div>
     </div>

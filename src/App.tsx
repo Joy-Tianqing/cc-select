@@ -566,8 +566,8 @@ export default function App() {
     !isFullArchiveLoaded && !isFiltered ? effectiveTotalCount : matchCount;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <main className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:px-8">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-canvas)] pt-[env(safe-area-inset-top)] text-[var(--text-primary)]">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-col gap-4 px-3 py-3.5 sm:gap-8 sm:px-6 sm:py-8 lg:px-8">
         <CelebrityRail
           lists={catalog.lists}
           activeListId={activeList.id}
@@ -617,8 +617,8 @@ export default function App() {
         />
       </main>
 
-      <footer className="mt-8 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="mt-6 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 sm:mt-8">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-3 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
             <CriterionLogoC size={16} className="shrink-0 opacity-85" />
             <span>

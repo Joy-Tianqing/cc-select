@@ -1073,4 +1073,66 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
       sevenSamuraiProps.film.supportStillUrl,
     );
   });
+
+  it('19. defers touch pointer capture until horizontal swipe so vertical scroll stays unobstructed on mobile', () => {
+    const props = buildModalProps('closet-530', 'film-28594');
+    render(<DiscCaseModal {...props} />);
+
+    const modal = screen.getByTestId('disc-case-modal');
+    const stage = screen.getByTestId('case-3d-flip-stage');
+    const captureSpy = vi.fn();
+    Object.defineProperty(stage, 'setPointerCapture', {
+      configurable: true,
+      value: captureSpy,
+    });
+
+    // Touch pointerdown should NOT eagerly capture pointer (preserves native vertical scroll)
+    fireEvent.pointerDown(stage, {
+      pointerId: 7,
+      pointerType: 'touch',
+      button: 0,
+      clientX: 160,
+      clientY: 200,
+    });
+    expect(captureSpy).not.toHaveBeenCalled();
+
+    // Vertical touch scroll gesture does not capture or flip
+    fireEvent.pointerMove(stage, {
+      pointerId: 7,
+      pointerType: 'touch',
+      clientX: 164,
+      clientY: 280,
+    });
+    expect(captureSpy).not.toHaveBeenCalled();
+    fireEvent.pointerUp(stage, {
+      pointerId: 7,
+      pointerType: 'touch',
+      clientX: 164,
+      clientY: 280,
+    });
+    expect(modal).toHaveAttribute('data-case-view', 'front');
+
+    // Horizontal touch swipe captures pointer once horizontal intent is detected and flips cleanly
+    fireEvent.pointerDown(stage, {
+      pointerId: 8,
+      pointerType: 'touch',
+      button: 0,
+      clientX: 200,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(stage, {
+      pointerId: 8,
+      pointerType: 'touch',
+      clientX: 120,
+      clientY: 206,
+    });
+    expect(captureSpy).toHaveBeenCalledWith(8);
+    fireEvent.pointerUp(stage, {
+      pointerId: 8,
+      pointerType: 'touch',
+      clientX: 120,
+      clientY: 206,
+    });
+    expect(modal).toHaveAttribute('data-case-view', 'back');
+  });
 });
