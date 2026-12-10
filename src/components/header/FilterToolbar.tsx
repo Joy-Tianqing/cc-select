@@ -86,7 +86,7 @@ export function FilterToolbar({
             data-testid="search-input"
             value={filter.query}
             onChange={(e) => onChange({ ...filter, query: e.target.value })}
-            placeholder="搜索影人、片名、导演或 Spine #（如 #2、奉俊昊、Seven Samurai）"
+            placeholder="搜索影人、片名、导演或 Spine #"
             aria-label="搜索影人、电影、导演或 Spine 编号"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pr-9 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)]"
           />

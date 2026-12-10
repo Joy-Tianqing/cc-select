@@ -12,7 +12,6 @@ import { useClosetFilter } from './hooks/useClosetFilter';
 import { readUrlState, writeUrlState } from './utils/urlState';
 import type { UrlState } from './utils/urlState';
 import { CriterionLogoC } from './components/common/CriterionLogoC';
-import { GalleryHeader } from './components/header/GalleryHeader';
 import { FilterToolbar } from './components/header/FilterToolbar';
 import { CelebrityRail } from './components/browser/CelebrityRail';
 import { CelebrityGrid } from './components/browser/CelebrityGrid';
@@ -329,34 +328,21 @@ export default function App() {
   }, [openModalContext, activeResolvedPicks]);
 
   const handleJumpToList = useCallback(
-    (targetListId: string, targetFilmId: string) => {
+    (targetListId: string, _targetFilmId?: string) => {
       const targetList = getListById(targetListId);
-      if (
-        !targetList ||
-        !getFilmById(targetFilmId) ||
-        !targetList.picks.some((pick) => pick.filmId === targetFilmId)
-      ) {
+      if (!targetList) {
         return;
       }
 
       setActiveListId(targetList.id);
-      setOpenFilmId(targetFilmId);
+      setOpenFilmId(null);
       setReturnFocusEl(null);
     },
     [],
   );
 
-  const { archiveMetadata } = CATALOG;
-
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <GalleryHeader
-        totalLists={archiveMetadata.mvpListsCount}
-        totalFilms={archiveMetadata.mvpUniqueFilmsCount}
-        totalPicks={archiveMetadata.mvpTotalPicksCount}
-        archiveMetadata={archiveMetadata}
-      />
-
       <main className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:px-8">
         <CelebrityRail
           lists={CATALOG.lists}
@@ -375,6 +361,7 @@ export default function App() {
           onNextList={handleNextList}
           onChangeShelfMode={setShelfMode}
           onOpenFilm={handleOpenFilm}
+          onSelectList={handleSelectList}
         />
 
         <FilterToolbar

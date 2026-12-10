@@ -173,13 +173,6 @@ export function CriterionCase3D({
           <div className="case-floor-shadow" aria-hidden="true" />
         </div>
       )}
-
-      {/* Subtle Interaction Hint */}
-      <p className="text-center text-[11px] text-[var(--text-muted)]">
-        {view === 'open'
-          ? '点击碟片旋转 · 键盘 1 / 2 / 3 切换视图 · ← / → 切换碟片'
-          : '左右拖拽翻转碟盒 · 键盘 1 / 2 / 3 切换视图 · ← / → 切换碟片'}
-      </p>
     </div>
   );
 }

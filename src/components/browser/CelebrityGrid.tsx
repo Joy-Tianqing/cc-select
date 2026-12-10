@@ -38,9 +38,6 @@ export function CelebrityGrid({
             全部影人选片目录
           </h2>
         </div>
-        <p className="text-xs text-[var(--text-muted)]">
-          点击卡片切换上方实体书架 · 点击底部迷你书脊直达实体碟盒
-        </p>
       </div>
 
       {lists.length === 0 ? (
@@ -57,9 +54,6 @@ export function CelebrityGrid({
           <h3 className="mt-4 text-base font-semibold text-[var(--text-primary)]">
             未找到匹配的影人选片清单
           </h3>
-          <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
-            请尝试更换关键词（支持中英文影人、片名、导演或 Spine #），或一键重置全部筛选条件。
-          </p>
           <button
             type="button"
             data-testid="empty-filter-reset-btn"

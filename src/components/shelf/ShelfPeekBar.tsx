@@ -1,6 +1,7 @@
-import { Disc3 } from 'lucide-react';
+import { ArrowUpRight, Disc3 } from 'lucide-react';
 import type {
   CelebrityPickEntry,
+  CelebrityPickList,
   CriterionFilm,
   PickListType,
 } from '../../types/criterion';
@@ -11,7 +12,9 @@ export interface ShelfPeekBarProps {
   entry: CelebrityPickEntry;
   listType: PickListType;
   celebrityName: string;
+  otherListsForFilm?: CelebrityPickList[];
   onOpenFilm: (filmId: string, triggerEl?: HTMLElement | null) => void;
+  onSelectList?: (listId: string) => void;
 }
 
 export function ShelfPeekBar({
@@ -19,7 +22,9 @@ export function ShelfPeekBar({
   entry,
   listType,
   celebrityName,
+  otherListsForFilm = [],
   onOpenFilm,
+  onSelectList,
 }: ShelfPeekBarProps) {
   const spineTag =
     film.spineNumber !== null
@@ -116,6 +121,34 @@ export function ShelfPeekBar({
             <p className="cc-tabular truncate text-[11px] text-[var(--text-muted)]">
               {formatFallback}
             </p>
+          ) : null}
+
+          {otherListsForFilm.length > 0 && onSelectList ? (
+            <div
+              data-testid="shelf-peek-also-picked"
+              className="flex flex-wrap items-center gap-1.5 pt-1"
+            >
+              <span className="text-[11px] text-[var(--text-muted)]">
+                也被选中：
+              </span>
+              {otherListsForFilm.map((otherList) => (
+                <button
+                  key={otherList.id}
+                  type="button"
+                  data-testid={`peek-also-picked-${otherList.id}`}
+                  onClick={() => onSelectList(otherList.id)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 cursor-pointer"
+                >
+                  <span>
+                    {otherList.celebrityNameZh || otherList.celebrityName}
+                  </span>
+                  <span className="text-[9.5px] uppercase opacity-80">
+                    {otherList.listType === 'top-10' ? 'Top 10' : 'Closet'}
+                  </span>
+                  <ArrowUpRight size={11} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
           ) : null}
         </div>
       </div>

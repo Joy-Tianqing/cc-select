@@ -14,6 +14,7 @@ import type {
   CriterionFilm,
   ShelfViewMode,
 } from '../../types/criterion';
+import { getOtherListsForFilm } from '../../data';
 import { CelebrityPortrait } from '../browser/CelebrityCard';
 import { CoverRackGrid } from './CoverRackGrid';
 import { PhysicalDiscShelf } from './PhysicalDiscShelf';
@@ -30,6 +31,7 @@ export interface ActiveListStageProps {
   onNextList: () => void;
   onChangeShelfMode: (mode: ShelfViewMode) => void;
   onOpenFilm: (filmId: string, triggerEl?: HTMLElement | null) => void;
+  onSelectList?: (listId: string) => void;
 }
 
 export function ActiveListStage({
@@ -43,6 +45,7 @@ export function ActiveListStage({
   onNextList,
   onChangeShelfMode,
   onOpenFilm,
+  onSelectList,
 }: ActiveListStageProps) {
   const resolvedPicks = useMemo(() => {
     const sorted = [...list.picks].sort((a, b) => a.order - b.order);
@@ -339,8 +342,10 @@ export function ActiveListStage({
             <CoverRackGrid
               picks={resolvedPicks}
               selectedFilmId={selectedFilmId}
+              getOtherLists={(filmId) => getOtherListsForFilm(filmId, list.id)}
               onOpenFilm={onOpenFilm}
               onPeekFilm={handlePeekFilm}
+              onSelectList={onSelectList}
             />
           )}
 
@@ -350,7 +355,12 @@ export function ActiveListStage({
               entry={peekedPick.entry}
               listType={list.listType}
               celebrityName={list.celebrityName}
+              otherListsForFilm={getOtherListsForFilm(
+                peekedPick.film.id,
+                list.id,
+              )}
               onOpenFilm={onOpenFilm}
+              onSelectList={onSelectList}
             />
           ) : null}
         </>

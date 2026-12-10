@@ -182,11 +182,6 @@ export function CaseOpenSpread({
             onToggleSpin={onToggleSpin}
           />
         </div>
-        <p className="text-center text-[11px] text-[var(--text-secondary)]">
-          {isSpinning
-            ? '碟片旋转中 · 点击停止 (Spinning)'
-            : '点击碟片旋转 · 聚焦后可按空格/回车 (Tap disc to spin)'}
-        </p>
       </div>
     </div>
   );

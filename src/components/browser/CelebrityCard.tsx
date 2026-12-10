@@ -295,11 +295,7 @@ export const CelebrityCard = memo(function CelebrityCard({
                       : 'CC'}
               </span>
             </>
-          ) : (
-            <span className="truncate text-[10px] tracking-[0.14em] uppercase text-[var(--text-muted)]">
-              MINI SHELF · 点击书脊直达碟盒
-            </span>
-          )}
+          ) : null}
         </div>
 
         {/* Miniature Upright Spines Row */}

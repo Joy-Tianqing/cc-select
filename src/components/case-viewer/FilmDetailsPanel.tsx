@@ -1,4 +1,4 @@
-import { Disc3, ExternalLink, Quote, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Disc3, ExternalLink, Quote, Sparkles } from 'lucide-react';
 import type {
   CaseThickness,
   CelebrityPickEntry,
@@ -219,6 +219,40 @@ export function FilmDetailsPanel({
         )}
       </section>
 
+      {/* Cross-List Overlap ("Also Picked By") */}
+      {otherListsForFilm.length > 0 ? (
+        <section
+          data-testid="film-also-picked-section"
+          className="space-y-2 rounded-xl border border-[var(--accent-gold)]/28 bg-[var(--accent-gold)]/[0.06] p-3.5"
+        >
+          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--accent-gold)]">
+            也被以下影人选中 · Also Picked By
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {otherListsForFilm.map((otherList) => (
+              <button
+                key={otherList.id}
+                type="button"
+                data-testid={`also-picked-by-${otherList.id}`}
+                onClick={() => onJumpToList(otherList.id, film.id)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/45 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/15 cursor-pointer"
+              >
+                <span>{otherList.celebrityName}</span>
+                {otherList.celebrityNameZh ? (
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    {otherList.celebrityNameZh}
+                  </span>
+                ) : null}
+                <span className="rounded bg-white/8 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+                  {otherList.listType === 'top-10' ? 'Top 10' : 'Closet'}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* Official Synopsis & Credits */}
       <section className="space-y-2">
         <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
@@ -262,36 +296,6 @@ export function FilmDetailsPanel({
           </div>
         ) : null}
       </section>
-
-      {/* Cross-List Overlap ("Also Picked By") */}
-      {otherListsForFilm.length > 0 ? (
-        <section className="space-y-2 border-t border-[var(--border-hairline)] pt-4">
-          <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
-            也被以下影人选中 · Also Picked By
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {otherListsForFilm.map((otherList) => (
-              <button
-                key={otherList.id}
-                type="button"
-                data-testid={`also-picked-by-${otherList.id}`}
-                onClick={() => onJumpToList(otherList.id, film.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-criterion)] hover:bg-white/10 cursor-pointer"
-              >
-                <span>{otherList.celebrityName}</span>
-                {otherList.celebrityNameZh ? (
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    {otherList.celebrityNameZh}
-                  </span>
-                ) : null}
-                <span className="rounded bg-white/8 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
-                  {otherList.listType === 'top-10' ? 'Top 10' : 'Closet'}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       {/* Official Criterion Link */}
       <div className="mt-auto border-t border-[var(--border-hairline)] pt-4">

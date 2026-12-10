@@ -48,15 +48,6 @@ export function PhysicalDiscShelf({
       aria-label={`${listTitle} — Physical Disc Shelf`}
       className="closet-bay"
     >
-      {/* Subtle tactile shelf hint strip */}
-      <div className="relative z-[2] flex items-center justify-between gap-2 px-4 pt-3 text-[10px] tracking-[0.16em] uppercase text-[var(--text-muted)] sm:px-6">
-        <span>CRITERION CLOSET · 实体书脊架</span>
-        <span className="hidden sm:inline">
-          悬停或 ← → 方向键拉出书脊 · 点击或回车检视碟盒
-        </span>
-        <span className="sm:hidden">轻触拉出书脊 · 再次点击检视碟盒</span>
-      </div>
-
       {/* Horizontal Scrollport with vertical headroom for 3D pull-out */}
       <div className="closet-shelf-scroll">
         <div

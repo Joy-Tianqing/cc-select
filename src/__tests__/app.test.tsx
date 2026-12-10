@@ -53,11 +53,7 @@ describe('App full integration', () => {
   it('1. bootstraps default state and synchronizes all 3 surfaces cleanly', () => {
     render(<App />);
 
-    expect(screen.getByTestId('gallery-header')).toBeInTheDocument();
-    const stats = screen.getByTestId('collection-stats');
-    expect(stats).toHaveTextContent('18');
-    expect(stats).toHaveTextContent('179');
-    expect(stats).toHaveTextContent('211');
+    expect(screen.queryByTestId('gallery-header')).not.toBeInTheDocument();
 
     const rail = screen.getByTestId('celebrity-rail');
     const railItems = within(rail).getAllByTestId(/^celebrity-rail-item-/);
@@ -460,63 +456,50 @@ describe('App full integration', () => {
     expect(getSearchParams().get('film')).toBe(firstId);
   });
 
-  it('10. executes "Also Picked By" cross-list jump chain and restores focus on destination spine', async () => {
+  it('10. executes "Also Picked By" jump from modal, shelf peek bar, and cover rack directly to target celebrity list', async () => {
     const user = userEvent.setup({ delay: null });
     render(<App />);
 
     await user.click(screen.getByTestId('celebrity-card-closet-618'));
     await user.click(screen.getByTestId('disc-spine-film-150'));
 
-    // Jump from Willem Dafoe (closet-618) -> Martin Scorsese Top 10 (top10-214)
+    // Jump from Willem Dafoe (closet-618) modal -> Martin Scorsese Top 10 (top10-214) list
     await user.click(screen.getByTestId('also-picked-by-top10-214'));
+    expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       'top10-214',
     );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
-      'data-film-id',
-      'film-150',
-    );
-    expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('8 / 10');
-    expect(
-      screen.queryByTestId('also-picked-by-top10-214'),
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId('also-picked-by-closet-618')).toBeInTheDocument();
     expect(getSearchParams().get('list')).toBe('top10-214');
-    expect(getSearchParams().get('film')).toBe('film-150');
-
-    // Open spread shows Scorsese's verbatim 8 1/2 quote
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    expect(screen.getByTestId('case-booklet-quote')).toHaveTextContent(
-      /Fellini/i,
+    expect(getSearchParams().get('film')).toBeNull();
+    expect(screen.getByTestId('celebrity-rail-item-top10-214')).toHaveAttribute(
+      'data-active',
+      'true',
     );
 
-    // Jump again -> Michael Cera (closet-823)
-    await user.click(screen.getByTestId('also-picked-by-closet-823'));
+    // Focus/pull 8 1/2 spine on Scorsese's shelf -> ShelfPeekBar exposes jump pill to Michael Cera (closet-823)
+    fireEvent.focus(screen.getByTestId('disc-spine-film-150'));
+    await user.click(screen.getByTestId('peek-also-picked-closet-823'));
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       'closet-823',
     );
-    expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('/ 9');
     expect(getSearchParams().get('list')).toBe('closet-823');
-    expect(getSearchParams().get('film')).toBe('film-150');
-
-    // Escape closes modal, clears film param, and restores focus to closet-823's live spine
-    await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
-    expect(getSearchParams().get('list')).toBe('closet-823');
-    expect(getSearchParams().get('film')).toBeNull();
-    expect(screen.getByTestId('celebrity-rail-item-closet-823')).toHaveAttribute(
-      'data-active',
-      'true',
-    );
     expect(screen.getByTestId('celebrity-card-closet-823')).toHaveAttribute(
       'data-active',
       'true',
     );
-    expect(document.activeElement).toBe(
-      screen.getByTestId('disc-spine-film-150'),
+
+    // Switch to Covers mode -> CoverRackGrid exposes jump pill back to Willem Dafoe (closet-618)
+    await user.click(screen.getByTestId('shelf-mode-covers-btn'));
+    await user.click(
+      screen.getByTestId('cover-also-picked-film-150-closet-618'),
     );
+    expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
+      'data-list-id',
+      'closet-618',
+    );
+    expect(getSearchParams().get('list')).toBe('closet-618');
   });
 
   it('11. handles "Also Picked By" jump into a list outside active grid filters without mutating filter state', async () => {
@@ -530,15 +513,11 @@ describe('App full integration', () => {
     await user.click(screen.getByTestId('disc-spine-film-150'));
     await user.click(screen.getByTestId('also-picked-by-closet-618'));
 
+    expect(screen.queryByTestId('disc-case-modal')).not.toBeInTheDocument();
     expect(screen.getByTestId('active-list-stage')).toHaveAttribute(
       'data-list-id',
       'closet-618',
     );
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
-      'data-film-id',
-      'film-150',
-    );
-    expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('/ 12');
     expect(screen.getByTestId('celebrity-rail-item-closet-618')).toHaveAttribute(
       'data-active',
       'true',
@@ -547,7 +526,6 @@ describe('App full integration', () => {
     // Filter state stays intact (still Top 10 -> 3 cards in grid)
     expect(screen.getByTestId('match-count')).toHaveTextContent('3 / 18');
 
-    await user.click(screen.getByTestId('case-close-btn'));
     // Prev/Next list stepping falls back cleanly to CATALOG.lists
     expect(screen.getByTestId('prev-list-btn')).toBeEnabled();
     expect(screen.getByTestId('next-list-btn')).toBeEnabled();
