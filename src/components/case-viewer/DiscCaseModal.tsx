@@ -50,9 +50,6 @@ export function DiscCaseModal({
 
   const {
     view,
-    setView,
-    isSpinning,
-    toggleSpin,
     isDragging,
     stageRef,
     stagePointerHandlers,
@@ -158,15 +155,10 @@ export function DiscCaseModal({
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
           <CriterionCase3D
             film={film}
-            list={list}
-            pickEntry={pickEntry}
             view={view}
-            isSpinning={isSpinning}
             isDragging={isDragging}
             stageRef={stageRef}
             stagePointerHandlers={stagePointerHandlers}
-            onChangeView={setView}
-            onToggleSpin={toggleSpin}
           />
 
           <FilmDetailsPanel

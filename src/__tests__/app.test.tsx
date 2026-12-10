@@ -314,7 +314,7 @@ describe('App full integration', () => {
       screen.getByTestId('active-list-stage'),
     ).getAllByTestId(/^disc-spine-/)[0];
     await user.click(firstDiscOnB);
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
       'data-case-view',
       'back',
@@ -420,13 +420,11 @@ describe('App full integration', () => {
     await user.click(screen.getByTestId(`disc-spine-${firstId}`));
     expect(screen.getByTestId('case-disc-counter')).toHaveTextContent('1 / 11');
 
-    // Transition Front -> Back -> Open -> Spin
-    await user.click(screen.getByTestId('case-view-back-btn'));
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    await user.click(screen.getByTestId('case-optical-disc'));
-    expect(screen.getByTestId('case-optical-disc')).toHaveAttribute(
-      'data-spinning',
-      'true',
+    // Click 3D case to flip Front -> Back
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
+    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+      'data-case-view',
+      'back',
     );
 
     // Next disc resets view to front, updates selection & URL

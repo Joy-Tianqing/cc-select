@@ -127,7 +127,7 @@
   perspective: 1400px;
   perspective-origin: 50% 48%;
   overflow: visible;
-  cursor: grab;
+  cursor: pointer;
   touch-action: pan-y;
 }
 

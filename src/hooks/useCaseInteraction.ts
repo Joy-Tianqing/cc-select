@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  RefObject,
+} from 'react';
 import type { CaseViewMode } from '../types/criterion';
 
 const REST_GLARE_X = '28%';
@@ -18,6 +23,7 @@ interface DragSession {
   startX: number;
   startY: number;
   active: boolean;
+  movedBeyondSlop: boolean;
 }
 
 export interface UseCaseInteractionOptions {
@@ -31,6 +37,8 @@ export interface UseCaseInteractionOptions {
 }
 
 export interface StagePointerHandlers {
+  onClick: (e: ReactMouseEvent<HTMLDivElement>) => void;
+  onKeyDown: (e: ReactKeyboardEvent<HTMLDivElement>) => void;
   onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => void;
@@ -83,15 +91,20 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-function isInteractiveDragControl(target: EventTarget | null): boolean {
+function isNestedInteractiveControl(
+  target: EventTarget | null,
+  stageEl: Element | null,
+): boolean {
   if (!(target instanceof Element)) {
     return false;
   }
-  return Boolean(
-    target.closest(
-      'button, a, input, select, textarea, [role="button"], [data-no-drag]',
-    ),
+  const interactive = target.closest(
+    'button, a, input, select, textarea, [role="button"], [data-no-drag]',
   );
+  if (!interactive || interactive === stageEl) {
+    return false;
+  }
+  return true;
 }
 
 export function useCaseInteraction({
@@ -120,6 +133,7 @@ export function useCaseInteraction({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragSession | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
 
   const navRef = useRef({ canPrev, canNext, onPrevDisc, onNextDisc });
   navRef.current = { canPrev, canNext, onPrevDisc, onNextDisc };
@@ -157,35 +171,26 @@ export function useCaseInteraction({
     return undefined;
   }, []);
 
-  // Reset inline CSS vars & drag ref on film change, view change to open, or reduced-motion change
+  // Reset inline CSS vars & drag ref on film change or reduced-motion change
   useEffect(() => {
     dragRef.current = null;
+    suppressNextClickRef.current = false;
     applyNeutralVars(prefersReducedMotion);
   }, [filmId, prefersReducedMotion, applyNeutralVars]);
 
-  useEffect(() => {
-    if (view === 'open') {
-      dragRef.current = null;
-      setIsDragging(false);
-      applyNeutralVars(prefersReducedMotion);
-    }
-  }, [view, prefersReducedMotion, applyNeutralVars]);
-
   const setView = useCallback((next: CaseViewMode) => {
-    setViewState(next);
+    setViewState(next === 'back' ? 'back' : 'front');
   }, []);
 
   const flipFrontBack = useCallback(() => {
-    setViewState((prev) =>
-      prev === 'front' ? 'back' : prev === 'back' ? 'front' : prev,
-    );
+    setViewState((prev) => (prev === 'front' ? 'back' : 'front'));
   }, []);
 
   const toggleSpin = useCallback(() => {
     setIsSpinning((prev) => !prev);
   }, []);
 
-  // Modal keyboard shortcuts: 1/F -> front, 2/B -> back, 3/O -> open, ArrowLeft/Right -> prev/next
+  // Modal keyboard shortcuts: 1/F -> front, 2/B -> back, ArrowLeft/Right -> prev/next
   useEffect(() => {
     if (!enabled) {
       return;
@@ -213,11 +218,6 @@ export function useCaseInteraction({
         setViewState('back');
         return;
       }
-      if (lower === '3' || lower === 'o') {
-        e.preventDefault();
-        setViewState('open');
-        return;
-      }
       if (e.key === 'ArrowLeft') {
         if (navRef.current.canPrev && navRef.current.onPrevDisc) {
           e.preventDefault();
@@ -237,36 +237,59 @@ export function useCaseInteraction({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [enabled]);
 
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (view === 'open') {
+  const onClick = useCallback(
+    (e: ReactMouseEvent<HTMLDivElement>) => {
+      if (suppressNextClickRef.current) {
+        suppressNextClickRef.current = false;
         return;
       }
-      if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) {
+      if (isNestedInteractiveControl(e.target, e.currentTarget)) {
         return;
       }
-      if (typeof e.button === 'number' && e.button !== 0) {
-        return;
-      }
-      if (isInteractiveDragControl(e.target)) {
-        return;
-      }
+      flipFrontBack();
+    },
+    [flipFrontBack],
+  );
 
-      dragRef.current = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        active: true,
-      };
-
-      try {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-      } catch {
-        // jsdom / unsupported environments ignore pointer capture
+  const onKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) {
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        flipFrontBack();
       }
     },
-    [view],
+    [flipFrontBack],
   );
+
+  const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) {
+      return;
+    }
+    if (typeof e.button === 'number' && e.button !== 0) {
+      return;
+    }
+    if (isNestedInteractiveControl(e.target, e.currentTarget)) {
+      return;
+    }
+
+    suppressNextClickRef.current = false;
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      active: true,
+      movedBeyondSlop: false,
+    };
+
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // jsdom / unsupported environments ignore pointer capture
+    }
+  }, []);
 
   const onPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -279,6 +302,9 @@ export function useCaseInteraction({
       if (drag && drag.active && drag.pointerId === e.pointerId) {
         const dx = e.clientX - drag.startX;
         const dy = e.clientY - drag.startY;
+        if (Math.hypot(dx, dy) > DRAG_SLOP_PX) {
+          drag.movedBeyondSlop = true;
+        }
         if (Math.abs(dx) > DRAG_SLOP_PX && Math.abs(dx) > Math.abs(dy)) {
           if (!isDragging) {
             setIsDragging(true);
@@ -294,7 +320,7 @@ export function useCaseInteraction({
         }
       }
 
-      if (!stageEl || view === 'open') {
+      if (!stageEl) {
         return;
       }
 
@@ -324,7 +350,7 @@ export function useCaseInteraction({
       stageEl.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
       stageEl.style.setProperty('--glare-opacity', ACTIVE_GLARE_OPACITY);
     },
-    [view, prefersReducedMotion, isDragging, applyNeutralVars],
+    [prefersReducedMotion, isDragging, applyNeutralVars],
   );
 
   const finishDrag = useCallback(
@@ -336,6 +362,9 @@ export function useCaseInteraction({
 
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
+      const movedBeyondSlop =
+        drag.movedBeyondSlop || Math.hypot(dx, dy) > DRAG_SLOP_PX;
+
       dragRef.current = null;
       setIsDragging(false);
 
@@ -349,18 +378,19 @@ export function useCaseInteraction({
         // Ignore when capture was not held
       }
 
+      if (movedBeyondSlop) {
+        suppressNextClickRef.current = true;
+      }
+
       if (
         allowFlip &&
-        view !== 'open' &&
         Math.abs(dx) >= dragThresholdPx &&
         Math.abs(dx) > Math.abs(dy) * 1.2
       ) {
-        setViewState((prev) =>
-          prev === 'front' ? 'back' : prev === 'back' ? 'front' : prev,
-        );
+        setViewState((prev) => (prev === 'front' ? 'back' : 'front'));
       }
     },
-    [view, dragThresholdPx],
+    [dragThresholdPx],
   );
 
   const onPointerUp = useCallback(
@@ -394,6 +424,8 @@ export function useCaseInteraction({
     prefersReducedMotion,
     stageRef,
     stagePointerHandlers: {
+      onClick,
+      onKeyDown,
       onPointerDown,
       onPointerMove,
       onPointerUp,

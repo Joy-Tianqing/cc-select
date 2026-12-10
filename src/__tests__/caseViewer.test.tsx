@@ -172,22 +172,22 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(officialLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
-  it('2. switches Front -> Back -> Open -> Front via segmented view buttons and renders back cover & support still cleanly', async () => {
+  it('2. flips Front -> Back -> Front by clicking the 3D case directly (without view tabs or open spread) and renders back cover & support still cleanly', async () => {
     const user = userEvent.setup();
     const props = buildModalProps('closet-771', 'film-165');
     render(<DiscCaseModal {...props} />);
 
-    const frontBtn = screen.getByTestId('case-view-front-btn');
-    const backBtn = screen.getByTestId('case-view-back-btn');
-    const openBtn = screen.getByTestId('case-view-open-btn');
-
-    expect(frontBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(backBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(openBtn).toHaveAttribute('aria-pressed', 'false');
+    // No view tabs or open spread
+    expect(screen.queryByTestId('case-view-front-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('case-view-back-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('case-view-open-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('case-open-spread')).not.toBeInTheDocument();
 
-    // Flip to Back
-    await user.click(backBtn);
+    const flipStage = screen.getByTestId('case-3d-flip-stage');
+    expect(flipStage).toHaveAttribute('aria-pressed', 'false');
+
+    // Click to Flip to Back
+    await user.click(flipStage);
     expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
       'data-case-view',
       'back',
@@ -196,8 +196,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
       'data-view',
       'back',
     );
-    expect(backBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(frontBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(flipStage).toHaveAttribute('aria-pressed', 'true');
 
     const backFace = screen.getByTestId('case-back-face');
     expect(backFace).toHaveAttribute('aria-hidden', 'false');
@@ -229,35 +228,16 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(barcode.querySelectorAll('svg rect').length).toBeGreaterThan(15);
     expect(barcode).toHaveTextContent('CC-2');
 
-    // Open Spread
-    await user.click(openBtn);
-    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
-      'data-case-view',
-      'open',
-    );
-    expect(screen.getByTestId('criterion-case-3d')).toHaveAttribute(
-      'data-view',
-      'open',
-    );
-    expect(openBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('case-open-spread')).toBeInTheDocument();
-    expect(screen.getByTestId('case-booklet')).toBeInTheDocument();
-    expect(screen.getByTestId('case-booklet-quote')).toBeInTheDocument();
-    expect(screen.getByTestId('case-optical-disc')).toHaveAttribute(
-      'data-spinning',
-      'false',
-    );
-
-    // Return to Front
-    await user.click(frontBtn);
+    // Click again to Return to Front
+    await user.click(flipStage);
     expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
       'data-case-view',
       'front',
     );
-    expect(screen.queryByTestId('case-open-spread')).not.toBeInTheDocument();
+    expect(flipStage).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('3. supports keyboard shortcuts (1/F, 2/B, 3/O, ArrowLeft/ArrowRight) while ignoring modifiers and editable targets', () => {
+  it('3. supports keyboard shortcuts (1/F, 2/B, ArrowLeft/ArrowRight) while ignoring modifiers, 3/O, and editable targets', () => {
     const onPrevDisc = vi.fn();
     const onNextDisc = vi.fn();
     const props = buildModalProps('closet-530', 'film-27534', {
@@ -280,18 +260,18 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
 
     const modal = screen.getByTestId('disc-case-modal');
 
-    // View shortcuts
+    // View shortcuts (front/back only; 3/O do nothing)
     fireEvent.keyDown(window, { key: '2' });
     expect(modal).toHaveAttribute('data-case-view', 'back');
     fireEvent.keyDown(window, { key: '3' });
-    expect(modal).toHaveAttribute('data-case-view', 'open');
+    expect(modal).toHaveAttribute('data-case-view', 'back');
     fireEvent.keyDown(window, { key: '1' });
     expect(modal).toHaveAttribute('data-case-view', 'front');
 
     fireEvent.keyDown(window, { key: 'b' });
     expect(modal).toHaveAttribute('data-case-view', 'back');
     fireEvent.keyDown(window, { key: 'O' });
-    expect(modal).toHaveAttribute('data-case-view', 'open');
+    expect(modal).toHaveAttribute('data-case-view', 'back');
     fireEvent.keyDown(window, { key: 'F' });
     expect(modal).toHaveAttribute('data-case-view', 'front');
 
@@ -303,7 +283,6 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
 
     // Modifier guards
     fireEvent.keyDown(window, { key: '2', ctrlKey: true });
-    fireEvent.keyDown(window, { key: '3', metaKey: true });
     fireEvent.keyDown(window, { key: 'ArrowRight', altKey: true });
     expect(modal).toHaveAttribute('data-case-view', 'front');
     expect(onNextDisc).toHaveBeenCalledTimes(1);
@@ -323,30 +302,21 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(onNextDisc).toHaveBeenCalledTimes(1);
   });
 
-  it('4. toggles OpticalDisc spin state via click and keyboard Enter/Space', async () => {
+  it('4. flips Front <-> Back via keyboard Enter and Space on focused 3D case stage', async () => {
     const user = userEvent.setup();
     const props = buildModalProps('closet-530', 'film-28594');
     render(<DiscCaseModal {...props} />);
 
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    const disc = screen.getByTestId('case-optical-disc');
-    expect(disc).toHaveAttribute('data-spinning', 'false');
-    expect(disc).toHaveAttribute('aria-pressed', 'false');
+    const modal = screen.getByTestId('disc-case-modal');
+    const flipStage = screen.getByTestId('case-3d-flip-stage');
+    expect(modal).toHaveAttribute('data-case-view', 'front');
 
-    await user.click(disc);
-    expect(disc).toHaveAttribute('data-spinning', 'true');
-    expect(disc).toHaveAttribute('aria-pressed', 'true');
-
-    await user.click(disc);
-    expect(disc).toHaveAttribute('data-spinning', 'false');
-    expect(disc).toHaveAttribute('aria-pressed', 'false');
-
-    disc.focus();
+    flipStage.focus();
     await user.keyboard('{Enter}');
-    expect(disc).toHaveAttribute('data-spinning', 'true');
+    expect(modal).toHaveAttribute('data-case-view', 'back');
 
     await user.keyboard(' ');
-    expect(disc).toHaveAttribute('data-spinning', 'false');
+    expect(modal).toHaveAttribute('data-case-view', 'front');
   });
 
   it('5. updates pointer 3D tilt & glare CSS vars and respects prefers-reduced-motion (including undefined matchMedia)', () => {
@@ -421,8 +391,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(reducedStage.style.getPropertyValue('--glare-opacity')).toBe('0');
   });
 
-  it('6. flips front <-> back on horizontal pointer drag >= 45px and ignores short/vertical/button/open drags', async () => {
-    const user = userEvent.setup();
+  it('6. flips front <-> back on horizontal pointer drag >= 45px and ignores short/vertical drags and trailing click', () => {
     const props = buildModalProps('closet-530', 'film-28594');
     render(<DiscCaseModal {...props} />);
 
@@ -501,29 +470,31 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     });
     expect(modal).toHaveAttribute('data-case-view', 'front');
 
-    // Drag initiated on a button does NOT flip
-    const frontBtn = screen.getByTestId('case-view-front-btn');
-    fireEvent.pointerDown(frontBtn, {
-      clientX: 200,
+    // Trailing click after a horizontal drag must NOT double-flip
+    fireEvent.pointerDown(stage, {
+      clientX: 240,
       clientY: 200,
       pointerId: 5,
       button: 0,
       pointerType: 'mouse',
     });
-    fireEvent.pointerUp(frontBtn, {
-      clientX: 100,
+    fireEvent.pointerMove(stage, {
+      clientX: 160,
       clientY: 200,
       pointerId: 5,
       pointerType: 'mouse',
     });
-    expect(modal).toHaveAttribute('data-case-view', 'front');
-
-    // In 'open' view, spread does not flip
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    expect(modal).toHaveAttribute('data-case-view', 'open');
+    fireEvent.pointerUp(stage, {
+      clientX: 160,
+      clientY: 200,
+      pointerId: 5,
+      pointerType: 'mouse',
+    });
+    fireEvent.click(stage);
+    expect(modal).toHaveAttribute('data-case-view', 'back');
   });
 
-  it('7. resets view to front and stops disc spinning synchronously when film.id changes', async () => {
+  it('7. resets view to front synchronously when film.id changes', async () => {
     const user = userEvent.setup();
     const list = mustGetList('closet-530');
     const resolved = getResolvedPicks(list);
@@ -549,11 +520,10 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
       />,
     );
 
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    await user.click(screen.getByTestId('case-optical-disc'));
-    expect(screen.getByTestId('case-optical-disc')).toHaveAttribute(
-      'data-spinning',
-      'true',
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
+    expect(screen.getByTestId('disc-case-modal')).toHaveAttribute(
+      'data-case-view',
+      'back',
     );
 
     // Step to next film
@@ -583,13 +553,6 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     );
     expect(screen.getByTestId('case-disc-counter')).toHaveTextContent(
       `Pick 2 / ${resolved.length}`,
-    );
-
-    // Re-open spread on second film -> spin state must be reset to false
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    expect(screen.getByTestId('case-optical-disc')).toHaveAttribute(
-      'data-spinning',
-      'false',
     );
   });
 
@@ -634,8 +597,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(onNextDisc).toHaveBeenCalledTimes(1);
   });
 
-  it('9. renders Top 10 verbatim quote & rankLabel (top10-214 + film-150) and handles unquoted tie pick (top10-115 + film-1428)', async () => {
-    const user = userEvent.setup();
+  it('9. renders Top 10 verbatim quote & rankLabel (top10-214 + film-150) and handles unquoted tie pick (top10-115 + film-1428)', () => {
     const scorseseProps = buildModalProps('top10-214', 'film-150');
     const { unmount } = render(<DiscCaseModal {...scorseseProps} />);
 
@@ -646,31 +608,18 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
       /What would Fellini do after La dolce vita\?/i,
     );
 
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    expect(screen.getByTestId('case-booklet-quote')).toHaveTextContent(
-      /What would Fellini do after La dolce vita\?/i,
-    );
-    expect(screen.getByTestId('case-booklet-quote')).toHaveTextContent(
-      'Martin Scorsese',
-    );
-
     unmount();
 
     // Wes Anderson Top 10 tie entry without verbatim quote
     const andersonProps = buildModalProps('top10-115', 'film-1428');
     render(<DiscCaseModal {...andersonProps} />);
-    expect(screen.getByTestId('film-details-panel')).toHaveTextContent(
-      'Rank #3 (tie)',
-    );
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    const quoteBox = screen.getByTestId('case-booklet-quote');
-    expect(quoteBox).toHaveTextContent('Rank #3 (tie)');
-    expect(quoteBox).toHaveTextContent('Wes Anderson');
-    expect(quoteBox.textContent).not.toContain('undefined');
+    const detailsPanel = screen.getByTestId('film-details-panel');
+    expect(detailsPanel).toHaveTextContent('Rank #3 (tie)');
+    expect(detailsPanel).toHaveTextContent('Wes Anderson');
+    expect(detailsPanel.textContent).not.toContain('undefined');
   });
 
-  it('10. renders Closet Picks fallback editorial context (closet-530 + film-28594 Tess) and both Director-Approved sticker variants', async () => {
-    const user = userEvent.setup();
+  it('10. renders Closet Picks fallback editorial context (closet-530 + film-28594 Tess) and both Director-Approved sticker variants', () => {
     const tessProps = buildModalProps('closet-530', 'film-28594');
     const { unmount } = render(<DiscCaseModal {...tessProps} />);
 
@@ -678,12 +627,10 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
       'data-sticker-variant',
       'director-approved',
     );
-
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    const bookletQuote = screen.getByTestId('case-booklet-quote');
-    expect(bookletQuote).toHaveTextContent('Bong Joon Ho');
-    expect(bookletQuote).toHaveTextContent(tessProps.list.dateLabel);
-    expect(bookletQuote.textContent).not.toContain('undefined');
+    const panel = screen.getByTestId('film-details-panel');
+    expect(panel).toHaveTextContent('Bong Joon Ho');
+    expect(panel).toHaveTextContent(tessProps.list.dateLabel);
+    expect(panel.textContent).not.toContain('undefined');
 
     unmount();
 
@@ -732,7 +679,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(screen.getByTestId('film-details-panel')).toHaveTextContent('ECLIPSE');
     expect(screen.getByTestId('film-details-panel')).toHaveTextContent('1965–1967');
 
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     expect(screen.getByTestId('case-back-features')).toHaveTextContent(
       /Eclipse Series/i,
     );
@@ -787,7 +734,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     );
     expect(screen.getByTestId('disc-case-modal').textContent).not.toContain('#null');
 
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     expect(screen.getByTestId('case-back-synopsis')).toHaveTextContent(
       'Minimal Archival Test, directed by Test Director',
     );
@@ -818,13 +765,9 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(screen.getByTestId('film-details-panel')).toHaveTextContent(
       'Kenneth Turan',
     );
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     expect(screen.getByTestId('case-back-features')).toHaveTextContent(
       'New 4K digital restoration with uncompressed monaural soundtrack',
-    );
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    expect(screen.getByTestId('case-booklet')).toHaveTextContent(
-      'Essay by Kenneth Turan',
     );
   });
 
@@ -872,8 +815,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
-  it('15. locks & restores body scroll, traps Tab/Shift+Tab dynamically across Front and Open views, and restores focus', async () => {
-    const user = userEvent.setup();
+  it('15. locks & restores body scroll, traps Tab/Shift+Tab dynamically across Front and Back views, and restores focus', () => {
     document.body.style.overflow = 'auto';
 
     // Create an external trigger button and focus it
@@ -906,11 +848,10 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: false });
     expect(document.activeElement).toBe(firstBtn);
 
-    // Open spread dynamically adds case-optical-disc to Tab cycle
-    await user.click(screen.getByTestId('case-view-open-btn'));
-    const opticalDisc = screen.getByTestId('case-optical-disc');
-    opticalDisc.focus();
-    expect(document.activeElement).toBe(opticalDisc);
+    // 3D flip stage is focusable inside the modal Tab cycle
+    const flipStage = screen.getByTestId('case-3d-flip-stage');
+    flipStage.focus();
+    expect(document.activeElement).toBe(flipStage);
     expect(modal.contains(document.activeElement)).toBe(true);
 
     // Unmount restores body overflow AND focus to returnFocusEl
@@ -1057,9 +998,8 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     const nestedOverride = screen.getByTestId('nested-noneditable-override');
     const nestedOverrideSpan = screen.getByTestId('nested-noneditable-span');
 
-    // Descendant inside contenteditable="true" must suppress 2, 3, ArrowRight
+    // Descendant inside contenteditable="true" must suppress 2, ArrowRight
     fireEvent.keyDown(nestedEditableSpan, { key: '2' });
-    fireEvent.keyDown(nestedEditableSpan, { key: '3' });
     fireEvent.keyDown(nestedEditableSpan, { key: 'ArrowRight' });
     expect(modal).toHaveAttribute('data-case-view', 'front');
     expect(onNextDisc).not.toHaveBeenCalled();
@@ -1068,8 +1008,8 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     fireEvent.keyDown(nestedOverride, { key: '2' });
     expect(modal).toHaveAttribute('data-case-view', 'back');
 
-    fireEvent.keyDown(nestedOverrideSpan, { key: '3' });
-    expect(modal).toHaveAttribute('data-case-view', 'open');
+    fireEvent.keyDown(nestedOverrideSpan, { key: '1' });
+    expect(modal).toHaveAttribute('data-case-view', 'front');
 
     fireEvent.keyDown(nestedOverrideSpan, { key: 'ArrowRight' });
     expect(onNextDisc).toHaveBeenCalledTimes(1);
@@ -1083,7 +1023,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
     const { rerender } = render(<DiscCaseModal {...sevenSamuraiProps} />);
 
     // Flip to back cover of film-165
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     const backFace = screen.getByTestId('case-back-face');
 
     // Neil Kellerhouse must appear exactly once (no duplicate bullet in features list)
@@ -1108,7 +1048,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
 
     // Switch to boxset-844 -> resets to front, flip to back -> shows Three Colors still
     rerender(<DiscCaseModal {...threeColorsProps} />);
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     const threeColorsBack = screen.getByTestId('case-back-face');
     const threeColorsStill = within(threeColorsBack).getByAltText(
       /Three Colors official film still/i,
@@ -1120,7 +1060,7 @@ describe('M3 Interactive 3D Scanavo Disc Case Viewer', () => {
 
     // Round-trip back to film-165 -> failedStillUrl reset synchronously, still renders again
     rerender(<DiscCaseModal {...sevenSamuraiProps} />);
-    await user.click(screen.getByTestId('case-view-back-btn'));
+    await user.click(screen.getByTestId('case-3d-flip-stage'));
     const restoredBack = screen.getByTestId('case-back-face');
     const restoredStill = within(restoredBack).getByAltText(
       /Seven Samurai official film still/i,
