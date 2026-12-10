@@ -194,7 +194,14 @@ export function filterAndSortLists(
 
   const sorted = [...filtered];
 
-  if (filter.sortBy === 'picks-desc') {
+  if (filter.sortBy === 'newest') {
+    sorted.sort(
+      (a, b) =>
+        getListPublishedIso(b).localeCompare(getListPublishedIso(a)) ||
+        b.criterionId - a.criterionId ||
+        a.id.localeCompare(b.id),
+    );
+  } else if (filter.sortBy === 'picks-desc') {
     sorted.sort(
       (a, b) =>
         b.picks.length - a.picks.length ||
@@ -213,4 +220,73 @@ export function filterAndSortLists(
   }
 
   return sorted;
+}
+
+const SHORT_MONTH_MAP: Record<string, string> = {
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
+};
+
+export function parseDateLabelToIso(
+  dateLabel?: string,
+  fallbackYear?: number,
+): string {
+  if (dateLabel) {
+    const trimmed = dateLabel.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+    const m = trimmed.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})$/);
+    if (m) {
+      const month = SHORT_MONTH_MAP[m[1].slice(0, 3).toLowerCase()];
+      if (month) {
+        return `${m[3]}-${month}-${m[2].padStart(2, '0')}`;
+      }
+    }
+    const ym = trimmed.match(/^([A-Za-z]{3,9})\s+(\d{4})$/);
+    if (ym) {
+      const month = SHORT_MONTH_MAP[ym[1].slice(0, 3).toLowerCase()];
+      if (month) {
+        return `${ym[2]}-${month}-01`;
+      }
+    }
+  }
+  if (fallbackYear && Number.isFinite(fallbackYear)) {
+    return `${String(fallbackYear).padStart(4, '0')}-01-01`;
+  }
+  return '0000-01-01';
+}
+
+export function getListPublishedIso(
+  list: Pick<CelebrityPickList, 'publishedAt' | 'dateLabel' | 'publishedYear'>,
+): string {
+  if (list.publishedAt && /^\d{4}-\d{2}-\d{2}$/.test(list.publishedAt)) {
+    return list.publishedAt;
+  }
+  return parseDateLabelToIso(list.dateLabel, list.publishedYear);
+}
+
+export function isRecentList(
+  list: Pick<CelebrityPickList, 'publishedAt' | 'dateLabel' | 'publishedYear'>,
+  referenceDateIso: string,
+  windowDays = 30,
+): boolean {
+  const iso = getListPublishedIso(list);
+  const pubMs = Date.parse(`${iso}T00:00:00Z`);
+  const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
+  if (Number.isNaN(pubMs) || Number.isNaN(refMs)) {
+    return false;
+  }
+  const diffDays = (refMs - pubMs) / (1000 * 60 * 60 * 24);
+  return diffDays >= 0 && diffDays <= windowDays;
 }

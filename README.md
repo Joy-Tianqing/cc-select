@@ -48,13 +48,22 @@ cc-select/
 ├── index.html
 ├── vite.config.ts
 ├── playwright.config.ts
-├── scripts/verify-assets.mjs       # Live HTTP 200 image/* verifier (IPv4)
+├── .github/workflows/
+│   ├── ci.yml                      # PR gate: typecheck, test, build, verify:assets:changed
+│   ├── sync-closet-picks.yml       # Scheduled YouTube Atom RSS discovery -> Draft PR with checklist
+│   └── deploy.yml                  # Auto-build & deploy dist/ to gh-pages on push to main
+├── data/
+│   └── aliases.json                # Title/boxset aliases for automated pick matching
+├── scripts/
+│   ├── sync-youtube-closet.mjs     # Polls Criterion YouTube Atom RSS & matches 1,207+ master films
+│   ├── apply-catalog-update.mjs    # Validates & merges reviewed drafts into full archive + featured.ts
+│   └── verify-assets.mjs           # Live HTTP 200 image/* verifier (IPv4, supports --changed)
 ├── e2e/                            # 4-tier Playwright E2E suite
 └── src/
     ├── main.tsx & App.tsx          # Entry & full application state/URL wiring
     ├── types/criterion.ts          # Canonical domain TypeScript interfaces
-    ├── data/                       # Normalized 713-list / 1,207-edition catalog & helpers
-    ├── utils/                      # Search/filter, WCAG contrast, barcode, URL state
+    ├── data/                       # Tiered featured + full 713-list / 1,207-edition catalog & meta
+    ├── utils/                      # Search/filter (incl. newest sort), WCAG contrast, barcode, URL state
     ├── hooks/                      # Filter, keyboard shelf nav, 3D case & focus trap hooks
     ├── styles/                     # Design tokens, global, 3D shelf, and 3D Scanavo case CSS
     ├── components/
@@ -63,24 +72,33 @@ cc-select/
     │   ├── browser/                # CelebrityRail, CelebrityGrid, CelebrityCard
     │   ├── shelf/                  # ActiveListStage, PhysicalDiscShelf, DiscSpine3D, CoverRackGrid, ShelfPeekBar
     │   └── case-viewer/            # DiscCaseModal, CriterionCase3D, CaseFrontFace, CaseBackFace, CaseOpenSpread, OpticalDisc, FilmDetailsPanel
-    └── __tests__/                  # Vitest unit, component & full-App integration suites
+    └── __tests__/                  # Vitest contract, component, sync & full-App integration suites
 ```
 
 ---
 
-## Development & Verification Scripts
+## Development, Sync & Verification Scripts
 
 ```bash
-npm install              # Install dependencies
-npm run dev              # Start Vite dev server at http://127.0.0.1:5173
-npm run typecheck        # Strict TypeScript check (tsc --noEmit)
-npm run build            # Typecheck + production bundle (dist/)
-npm run preview          # Serve production bundle at http://127.0.0.1:4173
-npm test                 # Run Vitest unit & integration test suite
-npm run test:watch       # Run Vitest in watch mode
-npm run test:e2e         # Run Playwright E2E suite against vite preview (run npm run build first)
-npm run verify:assets    # Verify live HTTP 200 image/* status across official Criterion URLs (IPv4)
+npm install                   # Install dependencies
+npm run dev                   # Start Vite dev server at http://127.0.0.1:5173
+npm run catalog:sync          # Poll Criterion YouTube Atom RSS & report newly published Closet Picks
+npm run catalog:apply <json>  # Merge a reviewed draft JSON into full archive + featured.ts + meta.ts
+npm run typecheck             # Strict TypeScript check (tsc --noEmit)
+npm run build                 # Typecheck + production bundle (dist/)
+npm run preview               # Serve production bundle at http://127.0.0.1:4173
+npm test                      # Run Vitest unit, contract & integration test suite
+npm run test:watch            # Run Vitest in watch mode
+npm run test:e2e              # Run Playwright E2E suite against vite preview (run npm run build first)
+npm run verify:assets         # Verify live HTTP 200 image/* across all official Criterion URLs (IPv4)
+npm run verify:assets:changed # Fast incremental HTTP 200 check for new/changed URLs only
 ```
+
+### Timely Update Workflow
+
+1. **Automated Discovery**: `.github/workflows/sync-closet-picks.yml` polls Criterion's official YouTube Atom RSS (`HTTP 200`, no auth/Cloudflare) 4×/week (Sun/Mon/Wed/Fri), deduplicates against all 713+ cataloged lists, matches picks against the 1,207+ master editions, and opens/updates a Draft PR with `data/drafts/*.json` and a checklist (`data/sync-report.md`).
+2. **Human Review & Merge**: Fill in any missing Chinese metadata or official `images.criterion.com` URLs in the draft JSON, run `npm run catalog:apply data/drafts/<id>.json`, and push to the PR.
+3. **CI Gate & Auto-Deploy**: `.github/workflows/ci.yml` runs `typecheck`, `test`, `build`, and `verify:assets:changed` (HTTP 200). Merging into `main` triggers `.github/workflows/deploy.yml` to publish automatically to GitHub Pages.
 
 > **Playwright Browser Note**: `playwright.config.ts` defaults to preinstalled `/usr/bin/google-chrome` (overridable via `CHROME_EXECUTABLE`) and automatically launches `npm run preview` (`http://127.0.0.1:4173`).
 

@@ -1,7 +1,9 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { CelebrityPickList, CriterionFilm } from '../../types/criterion';
+import { CATALOG_LAST_SYNCED_AT } from '../../data/meta';
 import { getReadableTextColor } from '../../utils/colorContrast';
+import { isRecentList } from '../../utils/searchFilter';
 import { CriterionLogoC } from '../common/CriterionLogoC';
 
 export interface CelebrityPortraitProps {
@@ -194,6 +196,7 @@ export const CelebrityCard = memo(function CelebrityCard({
   };
 
   const isTop10 = list.listType === 'top-10';
+  const isNew = isRecentList(list, CATALOG_LAST_SYNCED_AT);
 
   return (
     <article
@@ -234,6 +237,15 @@ export const CelebrityCard = memo(function CelebrityCard({
                     ? 'MOBILE CLOSET'
                     : 'CLOSET PICKS'}
               </span>
+
+              {isNew ? (
+                <span
+                  data-testid={`new-list-badge-${list.id}`}
+                  className="inline-flex items-center rounded border border-emerald-400/45 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.1em] uppercase text-emerald-300"
+                >
+                  NEW
+                </span>
+              ) : null}
 
               <span className="cc-tabular text-[11px] text-[var(--text-muted)]">
                 {list.dateLabel}

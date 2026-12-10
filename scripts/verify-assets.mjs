@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import dns from 'node:dns';
 import http2 from 'node:http2';
 import https from 'node:https';
@@ -16,11 +17,46 @@ const CONCURRENCY = Math.max(1, Number(process.env.VERIFY_CONCURRENCY ?? 5));
 const MAX_RETRIES = 3;
 const TIMEOUT_MS = 15_000;
 const INCLUDE_S3 = process.argv.includes('--include-s3');
+const CHANGED_ONLY = process.argv.includes('--changed');
+
+function getBaseRef() {
+  const idx = process.argv.indexOf('--base');
+  if (idx !== -1 && process.argv[idx + 1]) {
+    return process.argv[idx + 1];
+  }
+  if (process.env.GITHUB_BASE_REF) {
+    return `origin/${process.env.GITHUB_BASE_REF}`;
+  }
+  return 'HEAD';
+}
 
 const PRIMARY_CDN_RE =
   /^https:\/\/images\.criterion\.com\/.+\.(?:jpe?g|png|webp)$/i;
 const S3_MIRROR_RE =
   /^https:\/\/s3\.amazonaws\.com\/criterion-production\/.+\.(?:jpe?g|png|webp)$/i;
+const ANY_OFFICIAL_URL_GLOBAL_RE =
+  /https:\/\/(?:images\.criterion\.com|s3\.amazonaws\.com\/criterion-production)\/[^"'\s)]+\.(?:jpe?g|png|webp)/gi;
+
+function collectBaselineUrls(baseRef) {
+  const baseline = new Set();
+  const candidates = ['src/data/films.ts', 'src/data/celebrityLists.ts'];
+  for (const relPath of candidates) {
+    try {
+      const content = execFileSync('git', ['show', `${baseRef}:${relPath}`], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 20 * 1024 * 1024,
+      });
+      const matches = content.match(ANY_OFFICIAL_URL_GLOBAL_RE) ?? [];
+      for (const m of matches) {
+        baseline.add(m);
+      }
+    } catch {
+      // File may not exist at baseRef (e.g. initial commit); skip gracefully
+    }
+  }
+  return baseline;
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -391,7 +427,24 @@ async function main() {
     }
   }
 
-  const urls = Array.from(urlSources.keys());
+  let urls = Array.from(urlSources.keys());
+  const totalCatalogUrls = urls.length;
+
+  if (CHANGED_ONLY) {
+    const baseRef = getBaseRef();
+    const baselineUrls = collectBaselineUrls(baseRef);
+    urls = urls.filter((u) => !baselineUrls.has(u));
+    console.log(
+      `[verify:assets] Incremental mode (--changed vs ${baseRef}): ${urls.length} new/changed of ${totalCatalogUrls} total URLs.`,
+    );
+    if (urls.length === 0) {
+      console.log(
+        `[verify:assets] PASS: 0 new/changed official image URLs to verify.`,
+      );
+      return;
+    }
+  }
+
   const fieldTotalsParts = [
     `posterUrl=${categoryCounts.posterUrl}`,
     `posterMediumUrl=${categoryCounts.posterMediumUrl}`,

@@ -13,6 +13,7 @@ import {
   ARCHIVE_ROLES,
   FEATURED_CATALOG,
 } from './data/featured';
+import { CATALOG_LAST_SYNCED_AT } from './data/meta';
 import {
   createCatalogLookup,
   getCachedFullCatalog,
@@ -618,12 +619,18 @@ export default function App() {
 
       <footer className="mt-8 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
             <CriterionLogoC size={16} className="shrink-0 opacity-85" />
             <span>
               CC Select · 非官方 Criterion Collection 影人选片典藏库（
               {ARCHIVE_METADATA.mvpListsCount} 份片单 ·{' '}
               {ARCHIVE_METADATA.mvpUniqueFilmsCount} 部典藏碟片）
+            </span>
+            <span
+              data-testid="catalog-sync-meta"
+              className="cc-tabular rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]"
+            >
+              同步于 {CATALOG_LAST_SYNCED_AT}
             </span>
           </div>
           <p className="leading-relaxed">

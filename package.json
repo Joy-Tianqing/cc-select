@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify:assets": "node --dns-result-order=ipv4first scripts/verify-assets.mjs"
+    "catalog:sync": "node --dns-result-order=ipv4first scripts/sync-youtube-closet.mjs",
+    "catalog:apply": "node scripts/apply-catalog-update.mjs",
+    "verify:assets": "node --dns-result-order=ipv4first scripts/verify-assets.mjs",
+    "verify:assets:changed": "node --dns-result-order=ipv4first scripts/verify-assets.mjs --changed"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",

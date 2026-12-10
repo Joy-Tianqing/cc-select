@@ -1,0 +1,78 @@
+name: Sync Criterion Closet Picks
+
+on:
+  schedule:
+    # Run Sun/Mon/Wed/Fri at 06:00 UTC to catch Criterion's 2-3x/week Closet Picks drops promptly
+    - cron: '0 6 * * 0,1,3,5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-closet-picks
+  cancel-in-progress: false
+
+jobs:
+  sync-youtube-feed:
+    name: Discover New Closet Picks & Open Draft PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (for Vite SSR catalog loader)
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Poll Criterion YouTube Atom RSS and generate drafts
+        run: node --dns-result-order=ipv4first scripts/sync-youtube-closet.mjs --write-drafts
+
+      - name: Check for new discoveries
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain data/drafts data/sync-report.md 2>/dev/null)" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update Draft PR with new Closet Picks checklist
+        if: steps.changes.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="sync/closet-picks-latest"
+          git config user.name "cc-select-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add data/drafts data/sync-report.md
+          git commit -m "chore(catalog): discover new Criterion Closet Picks from YouTube feed"
+          git push --force-with-lease origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          PR_TITLE="chore(catalog): 同步最新 Criterion Closet Picks 草稿"
+
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file data/sync-report.md
+            echo "Updated existing PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --draft \
+              --base main \
+              --head "$BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file data/sync-report.md
+          fi

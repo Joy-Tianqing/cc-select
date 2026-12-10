@@ -3,7 +3,7 @@ export type CaseThickness = 'standard-14mm' | 'triple-17mm' | 'box-22mm';
 export type PickListType = 'closet-picks' | 'top-10';
 export type ShelfViewMode = 'spines' | 'covers';
 export type CaseViewMode = 'front' | 'back' | 'open';
-export type SortOption = 'featured' | 'picks-desc' | 'name-asc';
+export type SortOption = 'featured' | 'newest' | 'picks-desc' | 'name-asc';
 export type FilmKind = 'film' | 'boxset' | 'eclipse';
 
 export interface CriterionEditionFormat {
@@ -75,10 +75,12 @@ export interface CelebrityPickList {
   listTitle: string;                     // Official title: e.g. "Bong Joon Ho’s Closet Picks"
   dateLabel: string;                     // e.g. "Jun 27, 2014"
   publishedYear: number;
+  publishedAt?: string;                  // Optional ISO date "YYYY-MM-DD" (auto-derived from dateLabel if omitted)
   portraitUrl: string;                   // Verified official https://images.criterion.com/... (preserve .jpg/.png!)
   portraitFallbackS3Url: string;
   vimeoUrl?: string;                     // Normalized https://vimeo.com/<id>
   youtubeUrl?: string;                   // Normalized https://www.youtube.com/watch?v=<id>
+  sourceFeedId?: string;                 // YouTube video ID used to deduplicate automated feed syncs
   introNote: string;                     // Official editorial summary / celebrity bio
   officialListUrl: string;               // Official https://www.criterion.com/...
   picks: CelebrityPickEntry[];
@@ -88,11 +90,12 @@ export interface CriterionCatalog {
   filmsById: Record<string, CriterionFilm>;
   lists: CelebrityPickList[];
   archiveMetadata: {
-    totalOfficialClosetPicks: number;    // 427
-    totalOfficialTop10Lists: number;     // 274
-    mvpListsCount: number;               // 18
-    mvpUniqueFilmsCount: number;         // 179
-    mvpTotalPicksCount: number;          // 211
+    totalOfficialClosetPicks: number;
+    totalOfficialTop10Lists: number;
+    mvpListsCount: number;
+    mvpUniqueFilmsCount: number;
+    mvpTotalPicksCount: number;
+    lastSyncedAt?: string;
   };
 }
 

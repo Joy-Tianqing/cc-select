@@ -3,6 +3,8 @@ import type { CelebrityPickList, CriterionFilm } from '../types/criterion';
 import {
   DEFAULT_FILTER_STATE,
   filterAndSortLists,
+  isRecentList,
+  parseDateLabelToIso,
   toRoleSlug,
 } from '../utils/searchFilter';
 import { getContrastRatio, getReadableTextColor } from '../utils/colorContrast';
@@ -242,9 +244,30 @@ describe('searchFilter utilities', () => {
     expect(
       filterAndSortLists(MOCK_LISTS, MOCK_FILMS, {
         ...DEFAULT_FILTER_STATE,
+        sortBy: 'newest',
+      }).map((l) => l.id),
+    ).toEqual(['closet-944', 'closet-530', 'top10-214']);
+
+    expect(
+      filterAndSortLists(MOCK_LISTS, MOCK_FILMS, {
+        ...DEFAULT_FILTER_STATE,
         sortBy: 'name-asc',
       }).map((l) => l.id),
     ).toEqual(['closet-530', 'top10-214', 'closet-944']);
+  });
+
+  it('parses dateLabel strings to ISO and detects recent lists accurately', () => {
+    expect(parseDateLabelToIso('Jun 27, 2014', 2014)).toBe('2014-06-27');
+    expect(parseDateLabelToIso('Dec 4, 2026', 2026)).toBe('2026-12-04');
+    expect(parseDateLabelToIso('2026-12-09', 2026)).toBe('2026-12-09');
+    expect(parseDateLabelToIso('', 2020)).toBe('2020-01-01');
+
+    expect(
+      isRecentList({ dateLabel: 'Dec 4, 2026', publishedYear: 2026 }, '2026-12-09'),
+    ).toBe(true);
+    expect(
+      isRecentList({ dateLabel: 'Oct 1, 2026', publishedYear: 2026 }, '2026-12-09'),
+    ).toBe(false);
   });
 
   it('normalizes role slugs cleanly', () => {

@@ -14,6 +14,8 @@ import type {
   CriterionFilm,
   ShelfViewMode,
 } from '../../types/criterion';
+import { CATALOG_LAST_SYNCED_AT } from '../../data/meta';
+import { isRecentList } from '../../utils/searchFilter';
 import { CelebrityPortrait } from '../browser/CelebrityCard';
 import { CoverRackGrid } from './CoverRackGrid';
 import { PhysicalDiscShelf } from './PhysicalDiscShelf';
@@ -170,6 +172,7 @@ export const ActiveListStage = memo(function ActiveListStage({
   }, [resolvedPicks, activePeekFilmId, selectedFilmId]);
 
   const isTop10 = list.listType === 'top-10';
+  const isNew = isRecentList(list, CATALOG_LAST_SYNCED_AT);
 
   return (
     <section
@@ -201,6 +204,15 @@ export const ActiveListStage = memo(function ActiveListStage({
                       ? 'MOBILE CLOSET'
                       : 'CLOSET PICKS'}
                 </span>
+
+                {isNew ? (
+                  <span
+                    data-testid="active-list-new-badge"
+                    className="inline-flex items-center rounded border border-emerald-400/45 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase text-emerald-300"
+                  >
+                    NEW
+                  </span>
+                ) : null}
 
                 <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
                   {list.roleZh} · {list.role}

@@ -39,6 +39,7 @@ const LIST_TYPE_OPTIONS: Array<{
 
 const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
   { value: 'featured', label: '精选排序' },
+  { value: 'newest', label: '最新发布' },
   { value: 'picks-desc', label: '选片最多' },
   { value: 'name-asc', label: '姓名 A–Z' },
 ];
