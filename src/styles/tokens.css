@@ -65,11 +65,11 @@
   /* =========================================================================
      4. Typography Stacks (Offline-Safe Editorial Fallbacks)
      ========================================================================= */
-  --font-sans: 'Montserrat', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
+  --font-sans: 'Montserrat Variable', 'Montserrat', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Newsreader', 'Cormorant Garamond', 'Noto Serif SC', Georgia,
+  --font-serif: 'Newsreader Variable', 'Newsreader', 'Cormorant Garamond', 'Noto Serif SC', Georgia,
     'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular,
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular,
     Menlo, Monaco, Consolas, monospace;
 
   /* =========================================================================

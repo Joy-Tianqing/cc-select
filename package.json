@@ -17,6 +17,9 @@
     "verify:assets:changed": "node --dns-result-order=ipv4first scripts/verify-assets.mjs --changed"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

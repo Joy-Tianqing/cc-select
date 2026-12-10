@@ -98,7 +98,16 @@ npm run verify:assets:changed # Fast incremental HTTP 200 check for new/changed 
 
 1. **Automated Discovery**: `.github/workflows/sync-closet-picks.yml` polls Criterion's official YouTube Atom RSS (`HTTP 200`, no auth/Cloudflare) 4×/week (Sun/Mon/Wed/Fri), deduplicates against all 713+ cataloged lists, matches picks against the 1,207+ master editions, and opens/updates a Draft PR with `data/drafts/*.json` and a checklist (`data/sync-report.md`).
 2. **Human Review & Merge**: Fill in any missing Chinese metadata or official `images.criterion.com` URLs in the draft JSON, run `npm run catalog:apply data/drafts/<id>.json`, and push to the PR.
-3. **CI Gate & Auto-Deploy**: `.github/workflows/ci.yml` runs `typecheck`, `test`, `build`, and `verify:assets:changed` (HTTP 200). Merging into `main` triggers `.github/workflows/deploy.yml` to publish automatically to GitHub Pages.
+3. **CI Gate & Auto-Deploy**: `.github/workflows/ci.yml` runs `typecheck`, `test`, `build`, and `verify:assets:changed` (HTTP 200). Merging into `main` triggers `.github/workflows/deploy.yml` to publish automatically to GitHub Pages (kept as backup).
+
+### Cloudflare Pages Deployment
+
+This project is pre-configured for **Cloudflare Pages** (`.node-version` pinned to Node 22, `public/_headers` for security & immutable `/assets/*` caching, `base: './'` for root or subpath hosting, and self-hosted `@fontsource-variable/*` fonts with zero Google Fonts requests):
+
+- **Framework preset**: `Vite`
+- **Build command**: `npm run build`
+- **Build output directory**: `dist`
+- **Environment variable** *(optional)*: `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`
 
 > **Playwright Browser Note**: `playwright.config.ts` defaults to preinstalled `/usr/bin/google-chrome` (overridable via `CHROME_EXECUTABLE`) and automatically launches `npm run preview` (`http://127.0.0.1:4173`).
 
