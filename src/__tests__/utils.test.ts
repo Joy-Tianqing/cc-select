@@ -302,11 +302,13 @@ describe('searchFilter utilities', () => {
       ["A Hard Day's Night", ['closet-887']],
       ["Bong Joon Ho's", ['closet-530']],
       ['Francois Truffaut', ['closet-645', 'closet-634']],
-      ['Kieslowski', ['closet-470']],
+      ['Kieslowski', ['closet-470', 'closet-771']],
       ['Bunuel', ['closet-944', 'top10-115']],
-      ['8½', ['closet-618', 'closet-823', 'top10-214']],
+      ['8½', ['closet-618', 'closet-486', 'closet-823', 'top10-214']],
       ['奉俊昊', ['closet-530']],
       ['七武士', ['closet-771']],
+      ['第七封印', ['closet-486']],
+      ['Easy Rider', ['closet-887']],
     ];
 
     for (const [query, expectedIds] of cases) {

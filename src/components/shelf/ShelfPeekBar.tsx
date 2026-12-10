@@ -123,6 +123,26 @@ export function ShelfPeekBar({
             </p>
           ) : null}
 
+          {film.includedFilms && film.includedFilms.length > 0 ? (
+            <p
+              data-testid="shelf-peek-included-films"
+              className="line-clamp-1 text-[11px] text-[var(--text-secondary)]"
+            >
+              <span className="font-medium text-[var(--text-primary)]">
+                收录 {film.includedFilms.length} 部：
+              </span>
+              {film.includedFilms
+                .slice(0, 5)
+                .map((item) =>
+                  item.titleZh ? `${item.title}（${item.titleZh}）` : item.title,
+                )
+                .join(' · ')}
+              {film.includedFilms.length > 5
+                ? ` 等 ${film.includedFilms.length} 部`
+                : ''}
+            </p>
+          ) : null}
+
           {otherListsForFilm.length > 0 && onSelectList ? (
             <div
               data-testid="shelf-peek-also-picked"

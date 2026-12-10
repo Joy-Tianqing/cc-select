@@ -374,4 +374,26 @@ describe('Verified Criterion Catalog Dataset', () => {
       'director-designer',
     ]);
   });
+
+  it('11. provides complete includedFilms rosters for all 20 box sets and Eclipse sets', () => {
+    const sets = Object.values(CATALOG.filmsById).filter(
+      (f) => f.kind === 'boxset' || f.kind === 'eclipse',
+    );
+    expect(sets).toHaveLength(20);
+
+    for (const set of sets) {
+      expect(
+        set.includedFilms && set.includedFilms.length >= 2,
+        `Missing includedFilms on ${set.id}`,
+      ).toBe(true);
+      for (const item of set.includedFilms ?? []) {
+        expect(item.title.trim().length).toBeGreaterThan(0);
+        expect(String(item.year).trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    expect(getFilmById('boxset-1427')?.includedFilms).toHaveLength(39);
+    expect(getFilmById('boxset-2648')?.includedFilms).toHaveLength(15);
+    expect(getFilmById('boxset-3626')?.includedFilms).toHaveLength(14);
+  });
 });

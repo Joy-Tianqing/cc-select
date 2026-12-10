@@ -235,6 +235,40 @@ export function CaseBackFace({ film, isActive }: CaseBackFaceProps) {
                 {synopsisText}
               </p>
 
+              {film.includedFilms && film.includedFilms.length > 0 ? (
+                <div
+                  data-testid="case-back-included-films"
+                  className="space-y-1 border-t border-white/10 pt-1.5"
+                >
+                  <div className="text-[7px] font-bold tracking-[0.14em] uppercase text-[#f5f3ee]">
+                    FILMS IN THIS SET ({film.includedFilms.length})
+                  </div>
+                  <ol className="space-y-0.5 text-[8px] leading-[1.35] text-[#c8c3ba]">
+                    {film.includedFilms.map((item, idx) => (
+                      <li
+                        key={`${idx}-${item.title}-${item.year}`}
+                        className="flex items-baseline justify-between gap-2"
+                      >
+                        <span className="truncate">
+                          <span className="cc-tabular mr-1 text-[#908b82]">
+                            {String(idx + 1).padStart(2, '0')}.
+                          </span>
+                          <span className="text-[#ebe6dc]">{item.title}</span>
+                          {item.titleZh ? (
+                            <span className="ml-1 text-[#a8a298]">
+                              {item.titleZh}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="cc-tabular shrink-0 text-[#9a948b]">
+                          {item.year}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
               <div
                 data-testid="case-back-features"
                 className="space-y-1 border-t border-white/10 pt-1.5"

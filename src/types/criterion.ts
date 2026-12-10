@@ -12,6 +12,14 @@ export interface CriterionEditionFormat {
   srp?: string;
 }
 
+export interface IncludedFilm {
+  title: string;
+  titleZh?: string;
+  year: number | string;
+  director?: string;
+  note?: string;
+}
+
 export interface CriterionFilm {
   id: string;                            // Stable ID, e.g. "film-165", "boxset-844"
   criterionId: number;
@@ -38,6 +46,7 @@ export interface CriterionFilm {
   supportStillUrl?: string;              // Official 16:9 widescreen film still
   officialUrl: string;                   // https://www.criterion.com/films/... or /boxsets/...
   synopsis?: string;
+  includedFilms?: IncludedFilm[];        // Detailed roster of films included in box sets / Eclipse sets
   specialFeatures?: string[];
   essayAuthor?: string;
   coverArtist?: string;

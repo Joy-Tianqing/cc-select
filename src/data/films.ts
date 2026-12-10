@@ -254,7 +254,39 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1965–1967",
     "country": "Japan",
     "colorMode": "Black & White",
-    "synopsis": "Five fiercely provocative mid-1960s features by Nagisa Oshima capturing Japan’s postwar political turbulence and formal daring."
+    "synopsis": "Five fiercely provocative mid-1960s features by Nagisa Oshima capturing Japan’s postwar political turbulence and formal daring.",
+    "includedFilms": [
+      {
+        "title": "Pleasures of the Flesh",
+        "titleZh": "愉悦",
+        "year": 1965,
+        "director": "Nagisa Oshima"
+      },
+      {
+        "title": "Violence at Noon",
+        "titleZh": "白昼的恶魔",
+        "year": 1966,
+        "director": "Nagisa Oshima"
+      },
+      {
+        "title": "Sing a Song of Sex",
+        "titleZh": "日本春歌考",
+        "year": 1967,
+        "director": "Nagisa Oshima"
+      },
+      {
+        "title": "Japanese Summer: Double Suicide",
+        "titleZh": "强行殉情：日本之夏",
+        "year": 1967,
+        "director": "Nagisa Oshima"
+      },
+      {
+        "title": "Three Resurrected Drunkards",
+        "titleZh": "归来的醉汉",
+        "year": 1968,
+        "director": "Nagisa Oshima"
+      }
+    ]
   },
   "film-28034": {
     "id": "film-28034",
@@ -656,7 +688,21 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1946–1964",
     "country": "United States",
     "colorMode": "Color / B&W",
-    "synopsis": "Two distinct adaptations of Ernest Hemingway’s hard-boiled story—Robert Siodmak’s 1946 noir classic and Don Siegel’s stark 1964 thriller."
+    "synopsis": "Two distinct adaptations of Ernest Hemingway’s hard-boiled story—Robert Siodmak’s 1946 noir classic and Don Siegel’s stark 1964 thriller.",
+    "includedFilms": [
+      {
+        "title": "The Killers",
+        "titleZh": "杀人者",
+        "year": 1946,
+        "director": "Robert Siodmak"
+      },
+      {
+        "title": "The Killers",
+        "titleZh": "杀人者",
+        "year": 1964,
+        "director": "Don Siegel"
+      }
+    ]
   },
   "boxset-558": {
     "id": "boxset-558",
@@ -683,7 +729,46 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1959–1977",
     "country": "United States",
     "colorMode": "Color / B&W",
-    "synopsis": "Five pioneering landmarks of American independent cinema by John Cassavetes: Shadows, Faces, A Woman Under the Influence, The Killing of a Chinese Bookie, and Opening Night."
+    "synopsis": "Five pioneering landmarks of American independent cinema by John Cassavetes: Shadows, Faces, A Woman Under the Influence, The Killing of a Chinese Bookie, and Opening Night.",
+    "includedFilms": [
+      {
+        "title": "Shadows",
+        "titleZh": "影子",
+        "year": 1959,
+        "director": "John Cassavetes"
+      },
+      {
+        "title": "Faces",
+        "titleZh": "面孔",
+        "year": 1968,
+        "director": "John Cassavetes"
+      },
+      {
+        "title": "A Woman Under the Influence",
+        "titleZh": "受影响的女人",
+        "year": 1974,
+        "director": "John Cassavetes"
+      },
+      {
+        "title": "The Killing of a Chinese Bookie",
+        "titleZh": "暗杀中国赌徒事件",
+        "year": 1976,
+        "director": "John Cassavetes"
+      },
+      {
+        "title": "Opening Night",
+        "titleZh": "首演之夜",
+        "year": 1977,
+        "director": "John Cassavetes"
+      },
+      {
+        "title": "A Constant Forge",
+        "titleZh": "永恒的熔炉",
+        "year": 2000,
+        "director": "Charles Kiselyak",
+        "note": "Documentary"
+      }
+    ]
   },
   "film-599": {
     "id": "film-599",
@@ -795,7 +880,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1955–1959",
     "country": "India",
     "colorMode": "Black & White",
-    "synopsis": "Satyajit Ray’s luminous coming-of-age trilogy—Pather Panchali, Aparajito, and Apur Sansar—chronicling a young Bengali man’s journey from childhood to fatherhood."
+    "synopsis": "Satyajit Ray’s luminous coming-of-age trilogy—Pather Panchali, Aparajito, and Apur Sansar—chronicling a young Bengali man’s journey from childhood to fatherhood.",
+    "includedFilms": [
+      {
+        "title": "Pather Panchali",
+        "titleZh": "大地之歌",
+        "year": 1955,
+        "director": "Satyajit Ray"
+      },
+      {
+        "title": "Aparajito",
+        "titleZh": "大河之歌",
+        "year": 1956,
+        "director": "Satyajit Ray"
+      },
+      {
+        "title": "Apur Sansar",
+        "titleZh": "大树之歌",
+        "year": 1959,
+        "director": "Satyajit Ray"
+      }
+    ]
   },
   "film-30616": {
     "id": "film-30616",
@@ -850,7 +955,51 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1954–2000",
     "country": "International",
     "colorMode": "Color / B&W",
-    "synopsis": "Six newly restored international masterpieces championed by The Film Foundation’s World Cinema Project."
+    "synopsis": "Six newly restored international masterpieces championed by The Film Foundation’s World Cinema Project.",
+    "includedFilms": [
+      {
+        "title": "Dos monjes",
+        "titleZh": "两个修士",
+        "year": 1934,
+        "director": "Juan Bustillo Oro",
+        "note": "Mexico"
+      },
+      {
+        "title": "After the Curfew",
+        "titleZh": "宵禁之后",
+        "year": 1954,
+        "director": "Usmar Ismail",
+        "note": "Indonesia"
+      },
+      {
+        "title": "Lucía",
+        "titleZh": "露西亚",
+        "year": 1968,
+        "director": "Humberto Solás",
+        "note": "Cuba"
+      },
+      {
+        "title": "Soleil Ô",
+        "titleZh": "啊，太阳",
+        "year": 1970,
+        "director": "Med Hondo",
+        "note": "Mauritania"
+      },
+      {
+        "title": "Downpour",
+        "titleZh": "倾盆大雨",
+        "year": 1972,
+        "director": "Bahram Beyzaie",
+        "note": "Iran"
+      },
+      {
+        "title": "Pixote",
+        "titleZh": "街头小霸王",
+        "year": 1980,
+        "director": "Héctor Babenco",
+        "note": "Brazil"
+      }
+    ]
   },
   "film-33245": {
     "id": "film-33245",
@@ -933,7 +1082,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1982–2002",
     "country": "United States",
     "colorMode": "Color",
-    "synopsis": "Godfrey Reggio’s monumental non-narrative trilogy—Koyaanisqatsi, Powaqqatsi, and Naqoyqatsi—with scores by Philip Glass."
+    "synopsis": "Godfrey Reggio’s monumental non-narrative trilogy—Koyaanisqatsi, Powaqqatsi, and Naqoyqatsi—with scores by Philip Glass.",
+    "includedFilms": [
+      {
+        "title": "Koyaanisqatsi",
+        "titleZh": "失衡生活",
+        "year": 1982,
+        "director": "Godfrey Reggio"
+      },
+      {
+        "title": "Powaqqatsi",
+        "titleZh": "变形生活",
+        "year": 1988,
+        "director": "Godfrey Reggio"
+      },
+      {
+        "title": "Naqoyqatsi",
+        "titleZh": "战争生活",
+        "year": 2002,
+        "director": "Godfrey Reggio"
+      }
+    ]
   },
   "film-28835": {
     "id": "film-28835",
@@ -1499,7 +1668,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1993–1997",
     "country": "United States",
     "colorMode": "Color",
-    "synopsis": "Gregg Araki’s neon-drenched queer indie trilogy—Totally F***ed Up, The Doom Generation, and Nowhere—newly restored."
+    "synopsis": "Gregg Araki’s neon-drenched queer indie trilogy—Totally F***ed Up, The Doom Generation, and Nowhere—newly restored.",
+    "includedFilms": [
+      {
+        "title": "Totally F***ed Up",
+        "titleZh": "玩尽杀绝",
+        "year": 1993,
+        "director": "Gregg Araki"
+      },
+      {
+        "title": "The Doom Generation",
+        "titleZh": "末日世代",
+        "year": 1995,
+        "director": "Gregg Araki"
+      },
+      {
+        "title": "Nowhere",
+        "titleZh": "玩转堕落街",
+        "year": 1997,
+        "director": "Gregg Araki"
+      }
+    ]
   },
   "film-28986": {
     "id": "film-28986",
@@ -1722,7 +1911,21 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1973–1974",
     "country": "United Kingdom / Panama",
     "colorMode": "Color",
-    "synopsis": "Richard Lester’s exuberant, star-studded swashbuckling adaptations of Alexandre Dumas’s classic adventure."
+    "synopsis": "Richard Lester’s exuberant, star-studded swashbuckling adaptations of Alexandre Dumas’s classic adventure.",
+    "includedFilms": [
+      {
+        "title": "The Three Musketeers",
+        "titleZh": "三个火枪手",
+        "year": 1973,
+        "director": "Richard Lester"
+      },
+      {
+        "title": "The Four Musketeers",
+        "titleZh": "四个火枪手",
+        "year": 1974,
+        "director": "Richard Lester"
+      }
+    ]
   },
   "boxset-769": {
     "id": "boxset-769",
@@ -1749,7 +1952,51 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1968–1972",
     "country": "United States",
     "colorMode": "Color",
-    "synopsis": "Seven landmarks of the New Hollywood revolution produced by BBS, including Easy Rider, Five Easy Pieces, and The Last Picture Show."
+    "synopsis": "Seven landmarks of the New Hollywood revolution produced by BBS, including Easy Rider, Five Easy Pieces, and The Last Picture Show.",
+    "includedFilms": [
+      {
+        "title": "Head",
+        "titleZh": "头部",
+        "year": 1968,
+        "director": "Bob Rafelson"
+      },
+      {
+        "title": "Easy Rider",
+        "titleZh": "逍遥骑士",
+        "year": 1969,
+        "director": "Dennis Hopper"
+      },
+      {
+        "title": "Five Easy Pieces",
+        "titleZh": "五支歌",
+        "year": 1970,
+        "director": "Bob Rafelson"
+      },
+      {
+        "title": "Drive, He Said",
+        "titleZh": "他说，开车",
+        "year": 1970,
+        "director": "Jack Nicholson"
+      },
+      {
+        "title": "A Safe Place",
+        "titleZh": "安全的地方",
+        "year": 1971,
+        "director": "Henry Jaglom"
+      },
+      {
+        "title": "The Last Picture Show",
+        "titleZh": "最后一场电影",
+        "year": 1971,
+        "director": "Peter Bogdanovich"
+      },
+      {
+        "title": "The King of Marvin Gardens",
+        "titleZh": "马文花园之王",
+        "year": 1972,
+        "director": "Bob Rafelson"
+      }
+    ]
   },
   "film-571": {
     "id": "film-571",
@@ -1805,7 +2052,21 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1985–1988",
     "country": "Hong Kong",
     "colorMode": "Color",
-    "synopsis": "Jackie Chan directs and stars in two virtuosic Hong Kong action-comedy milestones filled with death-defying practical stunt choreography."
+    "synopsis": "Jackie Chan directs and stars in two virtuosic Hong Kong action-comedy milestones filled with death-defying practical stunt choreography.",
+    "includedFilms": [
+      {
+        "title": "Police Story",
+        "titleZh": "警察故事",
+        "year": 1985,
+        "director": "Jackie Chan"
+      },
+      {
+        "title": "Police Story 2",
+        "titleZh": "警察故事续集",
+        "year": 1988,
+        "director": "Jackie Chan"
+      }
+    ]
   },
   "film-27783": {
     "id": "film-27783",
@@ -1897,7 +2158,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "country": "France / Poland / Switzerland",
     "colorMode": "Color",
     "supportStillUrl": "https://images.criterion.com/product_images/1942-bd5a29a71a56fad6cb52b5ba518689c0/V91IrElRVK4ORZrspz5ZwcMTeMVD32_original.jpg",
-    "spineAccentColor": "#d93829"
+    "spineAccentColor": "#d93829",
+    "includedFilms": [
+      {
+        "title": "Three Colors: Blue",
+        "titleZh": "蓝白红三部曲之蓝",
+        "year": 1993,
+        "director": "Krzysztof Kieślowski"
+      },
+      {
+        "title": "Three Colors: White",
+        "titleZh": "蓝白红三部曲之白",
+        "year": 1994,
+        "director": "Krzysztof Kieślowski"
+      },
+      {
+        "title": "Three Colors: Red",
+        "titleZh": "蓝白红三部曲之红",
+        "year": 1994,
+        "director": "Krzysztof Kieślowski"
+      }
+    ]
   },
   "film-216": {
     "id": "film-216",
@@ -2178,7 +2459,45 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1961–1982",
     "country": "France",
     "colorMode": "Color / B&W",
-    "synopsis": "Six enchanting films by Jacques Demy—including Lola, The Umbrellas of Cherbourg, and The Young Girls of Rochefort."
+    "synopsis": "Six enchanting films by Jacques Demy—including Lola, The Umbrellas of Cherbourg, and The Young Girls of Rochefort.",
+    "includedFilms": [
+      {
+        "title": "Lola",
+        "titleZh": "萝拉",
+        "year": 1961,
+        "director": "Jacques Demy"
+      },
+      {
+        "title": "Bay of Angels",
+        "titleZh": "天使湾",
+        "year": 1963,
+        "director": "Jacques Demy"
+      },
+      {
+        "title": "The Umbrellas of Cherbourg",
+        "titleZh": "瑟堡的雨伞",
+        "year": 1964,
+        "director": "Jacques Demy"
+      },
+      {
+        "title": "The Young Girls of Rochefort",
+        "titleZh": "柳媚花娇",
+        "year": 1967,
+        "director": "Jacques Demy"
+      },
+      {
+        "title": "Donkey Skin",
+        "titleZh": "驴皮公主",
+        "year": 1970,
+        "director": "Jacques Demy"
+      },
+      {
+        "title": "Une chambre en ville",
+        "titleZh": "城里的房间",
+        "year": 1982,
+        "director": "Jacques Demy"
+      }
+    ]
   },
   "boxset-1069": {
     "id": "boxset-1069",
@@ -2205,7 +2524,45 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1949–1974",
     "country": "France",
     "colorMode": "Color / B&W",
-    "synopsis": "Every feature and short by French comic visionary Jacques Tati, from Jour de fête and Mon oncle to the architectural marvel PlayTime."
+    "synopsis": "Every feature and short by French comic visionary Jacques Tati, from Jour de fête and Mon oncle to the architectural marvel PlayTime.",
+    "includedFilms": [
+      {
+        "title": "Jour de fête",
+        "titleZh": "节日",
+        "year": 1949,
+        "director": "Jacques Tati"
+      },
+      {
+        "title": "Monsieur Hulot’s Holiday",
+        "titleZh": "于洛先生的假期",
+        "year": 1953,
+        "director": "Jacques Tati"
+      },
+      {
+        "title": "Mon oncle",
+        "titleZh": "我的舅舅",
+        "year": 1958,
+        "director": "Jacques Tati"
+      },
+      {
+        "title": "PlayTime",
+        "titleZh": "玩乐时间",
+        "year": 1967,
+        "director": "Jacques Tati"
+      },
+      {
+        "title": "Trafic",
+        "titleZh": "交通",
+        "year": 1971,
+        "director": "Jacques Tati"
+      },
+      {
+        "title": "Parade",
+        "titleZh": "游行",
+        "year": 1974,
+        "director": "Jacques Tati"
+      }
+    ]
   },
   "film-28596": {
     "id": "film-28596",
@@ -2261,7 +2618,21 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1934–1959",
     "country": "Japan",
     "colorMode": "Color / B&W",
-    "synopsis": "Yasujiro Ozu’s poignant 1934 silent tale of a traveling kabuki actor paired with his sumptuous 1959 color remake."
+    "synopsis": "Yasujiro Ozu’s poignant 1934 silent tale of a traveling kabuki actor paired with his sumptuous 1959 color remake.",
+    "includedFilms": [
+      {
+        "title": "A Story of Floating Weeds",
+        "titleZh": "浮草物语",
+        "year": 1934,
+        "director": "Yasujiro Ozu"
+      },
+      {
+        "title": "Floating Weeds",
+        "titleZh": "浮草",
+        "year": 1959,
+        "director": "Yasujiro Ozu"
+      }
+    ]
   },
   "film-719": {
     "id": "film-719",
@@ -2657,7 +3028,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1950–1954",
     "country": "Italy",
     "colorMode": "Black & White",
-    "synopsis": "Roberto Rossellini and Ingrid Bergman’s pioneering modernist collaborations: Stromboli, Europe ’51, and Journey to Italy."
+    "synopsis": "Roberto Rossellini and Ingrid Bergman’s pioneering modernist collaborations: Stromboli, Europe ’51, and Journey to Italy.",
+    "includedFilms": [
+      {
+        "title": "Stromboli",
+        "titleZh": "火山边缘之恋",
+        "year": 1950,
+        "director": "Roberto Rossellini"
+      },
+      {
+        "title": "Europe ’51",
+        "titleZh": "1951年的欧洲",
+        "year": 1952,
+        "director": "Roberto Rossellini"
+      },
+      {
+        "title": "Journey to Italy",
+        "titleZh": "游览意大利",
+        "year": 1954,
+        "director": "Roberto Rossellini"
+      }
+    ]
   },
   "film-27914": {
     "id": "film-27914",
@@ -2999,7 +3390,99 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1954–1975",
     "country": "Japan",
     "colorMode": "Color / B&W",
-    "synopsis": "All fifteen iconic Showa-era Toho kaiju films starring the King of the Monsters, from Ishiro Honda’s somber 1954 original onward."
+    "synopsis": "All fifteen iconic Showa-era Toho kaiju films starring the King of the Monsters, from Ishiro Honda’s somber 1954 original onward.",
+    "includedFilms": [
+      {
+        "title": "Godzilla",
+        "titleZh": "哥斯拉",
+        "year": 1954,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Godzilla Raids Again",
+        "titleZh": "哥斯拉的逆袭",
+        "year": 1955,
+        "director": "Motoyoshi Oda"
+      },
+      {
+        "title": "King Kong vs. Godzilla",
+        "titleZh": "金刚大战哥斯拉",
+        "year": 1962,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Mothra vs. Godzilla",
+        "titleZh": "魔斯拉对哥斯拉",
+        "year": 1964,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Ghidorah, the Three-Headed Monster",
+        "titleZh": "三大怪兽 地球最大决战",
+        "year": 1964,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Invasion of Astro-Monster",
+        "titleZh": "怪兽大战争",
+        "year": 1965,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Ebirah, Horror of the Deep",
+        "titleZh": "哥斯拉·伊比拉·魔斯拉 南海大决斗",
+        "year": 1966,
+        "director": "Jun Fukuda"
+      },
+      {
+        "title": "Son of Godzilla",
+        "titleZh": "怪兽岛的决战 哥斯拉之子",
+        "year": 1967,
+        "director": "Jun Fukuda"
+      },
+      {
+        "title": "Destroy All Monsters",
+        "titleZh": "怪兽总进击",
+        "year": 1968,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "All Monsters Attack",
+        "titleZh": "全体怪兽大进击",
+        "year": 1969,
+        "director": "Ishiro Honda"
+      },
+      {
+        "title": "Godzilla vs. Hedorah",
+        "titleZh": "哥斯拉对黑多拉",
+        "year": 1971,
+        "director": "Yoshimitsu Banno"
+      },
+      {
+        "title": "Godzilla vs. Gigan",
+        "titleZh": "地球攻击命令 哥斯拉对盖刚",
+        "year": 1972,
+        "director": "Jun Fukuda"
+      },
+      {
+        "title": "Godzilla vs. Megalon",
+        "titleZh": "哥斯拉对美加洛",
+        "year": 1973,
+        "director": "Jun Fukuda"
+      },
+      {
+        "title": "Godzilla vs. Mechagodzilla",
+        "titleZh": "哥斯拉对机械哥斯拉",
+        "year": 1974,
+        "director": "Jun Fukuda"
+      },
+      {
+        "title": "Terror of Mechagodzilla",
+        "titleZh": "机械哥斯拉的逆袭",
+        "year": 1975,
+        "director": "Ishiro Honda"
+      }
+    ]
   },
   "film-27982": {
     "id": "film-27982",
@@ -3166,7 +3649,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1961–1963",
     "country": "Sweden",
     "colorMode": "Black & White",
-    "synopsis": "Ingmar Bergman’s stark chamber trilogy examining faith and human isolation: Through a Glass Darkly, Winter Light, and The Silence."
+    "synopsis": "Ingmar Bergman’s stark chamber trilogy examining faith and human isolation: Through a Glass Darkly, Winter Light, and The Silence.",
+    "includedFilms": [
+      {
+        "title": "Through a Glass Darkly",
+        "titleZh": "犹在镜中",
+        "year": 1961,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Winter Light",
+        "titleZh": "冬日之光",
+        "year": 1963,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Silence",
+        "titleZh": "沉默",
+        "year": 1963,
+        "director": "Ingmar Bergman"
+      }
+    ]
   },
   "film-20987": {
     "id": "film-20987",
@@ -3221,7 +3724,27 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1984–1991",
     "country": "Denmark",
     "colorMode": "Color / B&W",
-    "synopsis": "Lars von Trier’s dazzling early formalist trilogy: The Element of Crime, Epidemic, and Europa."
+    "synopsis": "Lars von Trier’s dazzling early formalist trilogy: The Element of Crime, Epidemic, and Europa.",
+    "includedFilms": [
+      {
+        "title": "The Element of Crime",
+        "titleZh": "犯罪元素",
+        "year": 1984,
+        "director": "Lars von Trier"
+      },
+      {
+        "title": "Epidemic",
+        "titleZh": "瘟疫",
+        "year": 1987,
+        "director": "Lars von Trier"
+      },
+      {
+        "title": "Europa",
+        "titleZh": "欧洲特快车",
+        "year": 1991,
+        "director": "Lars von Trier"
+      }
+    ]
   },
   "film-28038": {
     "id": "film-28038",
@@ -3751,7 +4274,244 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1946–2003",
     "country": "Sweden",
     "colorMode": "Color / B&W",
-    "synopsis": "Criterion’s landmark centennial box set uniting thirty-nine films by Ingmar Bergman arranged as a curated film festival."
+    "synopsis": "Criterion’s landmark centennial box set uniting thirty-nine films by Ingmar Bergman arranged as a curated film festival.",
+    "includedFilms": [
+      {
+        "title": "Crisis",
+        "titleZh": "危机",
+        "year": 1946,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "A Ship to India",
+        "titleZh": "驶往印度之船",
+        "year": 1947,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Port of Call",
+        "titleZh": "港口",
+        "year": 1948,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Thirst",
+        "titleZh": "渴",
+        "year": 1949,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "To Joy",
+        "titleZh": "走向欢乐",
+        "year": 1950,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Summer Interlude",
+        "titleZh": "夏日插曲",
+        "year": 1951,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Waiting Women",
+        "titleZh": "女人们的期待",
+        "year": 1952,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Summer with Monika",
+        "titleZh": "不良少女莫妮卡",
+        "year": 1953,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Sawdust and Tinsel",
+        "titleZh": "裸夜",
+        "year": 1953,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "A Lesson in Love",
+        "titleZh": "爱情课",
+        "year": 1954,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Dreams",
+        "titleZh": "梦",
+        "year": 1955,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Smiles of a Summer Night",
+        "titleZh": "夏夜的微笑",
+        "year": 1955,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Seventh Seal",
+        "titleZh": "第七封印",
+        "year": 1957,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Wild Strawberries",
+        "titleZh": "野草莓",
+        "year": 1957,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Brink of Life",
+        "titleZh": "生命的边缘",
+        "year": 1958,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Magician",
+        "titleZh": "魔术师",
+        "year": 1958,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Virgin Spring",
+        "titleZh": "处女泉",
+        "year": 1960,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Devil’s Eye",
+        "titleZh": "魔鬼的眼睛",
+        "year": 1960,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Through a Glass Darkly",
+        "titleZh": "犹在镜中",
+        "year": 1961,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Winter Light",
+        "titleZh": "冬日之光",
+        "year": 1963,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Silence",
+        "titleZh": "沉默",
+        "year": 1963,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "All These Women",
+        "titleZh": "谈谈这些女人",
+        "year": 1964,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Persona",
+        "titleZh": "假面",
+        "year": 1966,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Hour of the Wolf",
+        "titleZh": "狼的时刻",
+        "year": 1968,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Shame",
+        "titleZh": "羞耻",
+        "year": 1968,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Rite",
+        "titleZh": "仪式",
+        "year": 1969,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Passion of Anna",
+        "titleZh": "激情",
+        "year": 1969,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Fårö Document",
+        "titleZh": "法罗岛纪事",
+        "year": 1970,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Touch",
+        "titleZh": "接触",
+        "year": 1971,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Cries and Whispers",
+        "titleZh": "呼喊与细语",
+        "year": 1972,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Scenes from a Marriage",
+        "titleZh": "婚姻生活",
+        "year": 1973,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Magic Flute",
+        "titleZh": "魔笛",
+        "year": 1975,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "The Serpent’s Egg",
+        "titleZh": "蛇蛋",
+        "year": 1977,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Autumn Sonata",
+        "titleZh": "秋日奏鸣曲",
+        "year": 1978,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Fårö Document 1979",
+        "titleZh": "法罗岛纪事 1979",
+        "year": 1979,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "From the Life of the Marionettes",
+        "titleZh": "傀儡生命",
+        "year": 1980,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Fanny and Alexander",
+        "titleZh": "芬妮与亚历山大",
+        "year": "1982–1983",
+        "director": "Ingmar Bergman",
+        "note": "Theatrical & TV"
+      },
+      {
+        "title": "After the Rehearsal",
+        "titleZh": "排练之后",
+        "year": 1984,
+        "director": "Ingmar Bergman"
+      },
+      {
+        "title": "Saraband",
+        "titleZh": "萨拉邦德",
+        "year": 2003,
+        "director": "Ingmar Bergman"
+      }
+    ]
   },
   "boxset-3626": {
     "id": "boxset-3626",
@@ -3778,7 +4538,93 @@ export const FILMS_BY_ID: Record<string, CriterionFilm> = {
     "year": "1950–1987",
     "country": "Italy",
     "colorMode": "Color / B&W",
-    "synopsis": "Fourteen essential features celebrating the boundless imagination, carnival energy, and humanism of Italian master Federico Fellini."
+    "synopsis": "Fourteen essential features celebrating the boundless imagination, carnival energy, and humanism of Italian master Federico Fellini.",
+    "includedFilms": [
+      {
+        "title": "Variety Lights",
+        "titleZh": "卖艺春秋",
+        "year": 1950,
+        "director": "Federico Fellini & Alberto Lattuada"
+      },
+      {
+        "title": "The White Sheik",
+        "titleZh": "白酋长",
+        "year": 1952,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "I vitelloni",
+        "titleZh": "浪荡儿",
+        "year": 1953,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "La strada",
+        "titleZh": "大路",
+        "year": 1954,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Il bidone",
+        "titleZh": "骗子",
+        "year": 1955,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Nights of Cabiria",
+        "titleZh": "卡比利亚之夜",
+        "year": 1957,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "La dolce vita",
+        "titleZh": "甜蜜的生活",
+        "year": 1960,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "8½",
+        "titleZh": "八部半",
+        "year": 1963,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Juliet of the Spirits",
+        "titleZh": "朱丽叶与魔鬼",
+        "year": 1965,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Fellini Satyricon",
+        "titleZh": "爱情神话",
+        "year": 1969,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Roma",
+        "titleZh": "罗马风情画",
+        "year": 1972,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Amarcord",
+        "titleZh": "阿玛柯德",
+        "year": 1973,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "And the Ship Sails On",
+        "titleZh": "扬帆",
+        "year": 1983,
+        "director": "Federico Fellini"
+      },
+      {
+        "title": "Intervista",
+        "titleZh": "访谈录",
+        "year": 1987,
+        "director": "Federico Fellini"
+      }
+    ]
   },
   "film-352": {
     "id": "film-352",

@@ -78,6 +78,20 @@ function matchesQuery(
       }
     }
 
+    if (film.includedFilms && film.includedFilms.length > 0) {
+      for (const included of film.includedFilms) {
+        if (
+          normalizeText(included.title).includes(normalizedQuery) ||
+          (included.titleZh &&
+            normalizeText(included.titleZh).includes(normalizedQuery)) ||
+          (included.director &&
+            normalizeText(included.director).includes(normalizedQuery))
+        ) {
+          return true;
+        }
+      }
+    }
+
     if (film.spineNumber !== null) {
       const spineStr = String(film.spineNumber);
       const spineCandidates = [

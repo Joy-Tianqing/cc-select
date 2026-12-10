@@ -262,6 +262,67 @@ export function FilmDetailsPanel({
           {synopsisText}
         </p>
 
+        {film.includedFilms && film.includedFilms.length > 0 ? (
+          <div
+            data-testid="boxset-included-films"
+            className="pt-3"
+          >
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h4 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-primary)]">
+                套装收录电影名录 · Films In This Set
+              </h4>
+              <span className="cc-tabular rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                共 {film.includedFilms.length} 部
+              </span>
+            </div>
+            <ol
+              className={`divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 ${
+                film.includedFilms.length > 10
+                  ? 'max-h-72 overflow-y-auto'
+                  : ''
+              }`}
+            >
+              {film.includedFilms.map((item, idx) => (
+                <li
+                  key={`${idx}-${item.title}-${item.year}`}
+                  className="flex items-baseline justify-between gap-3 px-3 py-2 text-xs"
+                >
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <span className="cc-tabular w-5 shrink-0 text-[10px] font-medium text-[var(--text-muted)]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {item.title}
+                        </span>
+                        {item.titleZh ? (
+                          <span className="text-[11px] text-[var(--text-secondary)]">
+                            {item.titleZh}
+                          </span>
+                        ) : null}
+                        {item.note ? (
+                          <span className="rounded bg-white/8 px-1.5 py-0.5 text-[9.5px] text-[var(--text-muted)]">
+                            {item.note}
+                          </span>
+                        ) : null}
+                      </div>
+                      {item.director ? (
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          {item.director}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                  <span className="cc-tabular shrink-0 text-[11px] text-[var(--text-muted)]">
+                    {item.year}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+
         {film.specialFeatures && film.specialFeatures.length > 0 ? (
           <div className="pt-2">
             <h4 className="mb-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)]">
