@@ -1,0 +1,71 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-11",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 8,
+    "unmatchedFilmsCount": 0,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)"
+    ]
+  },
+  "id": "closet-draft-ron-howard-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Ron Howard",
+  "celebrityNames": [
+    "Ron Howard"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Ron Howard's Closet Picks",
+  "dateLabel": "Dec 11, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-11",
+  "addedAt": "2026-12-11",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=ch_bW1_QwAU",
+  "sourceFeedId": "ch_bW1_QwAU",
+  "introNote": "The filmmaker and actor shares his admiration for directors such as Sidney Lumet, Martin Ritt, Arthur Penn, and Norman Jewison, who began working in live television before going on to versatile big-screen careers.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-ron-howard-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-27871"
+    },
+    {
+      "order": 2,
+      "filmId": "film-34869"
+    },
+    {
+      "order": 3,
+      "filmId": "film-30203"
+    },
+    {
+      "order": 4,
+      "filmId": "film-860"
+    },
+    {
+      "order": 5,
+      "filmId": "film-29466"
+    },
+    {
+      "order": 6,
+      "filmId": "film-29459"
+    },
+    {
+      "order": 7,
+      "filmId": "film-29154"
+    },
+    {
+      "order": 8,
+      "filmId": "film-3560"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-11",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 6,
+    "unmatchedFilmsCount": 0,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)"
+    ]
+  },
+  "id": "closet-draft-anthony-vaccarello-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Anthony Vaccarello",
+  "celebrityNames": [
+    "Anthony Vaccarello"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Anthony Vaccarello’s Closet Picks",
+  "dateLabel": "Dec 9, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-09",
+  "addedAt": "2026-12-11",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=B4UhYTgRUOU",
+  "sourceFeedId": "B4UhYTgRUOU",
+  "introNote": "The fashion designer and creative director praises David Cronenberg’s complex portrayal of desire in CRASH, talks about how Isabelle Huppert’s character in THE PIANO TEACHER has inspired him creatively, and shares what makes Anna Magnani such an extraordinary screen presence.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-anthony-vaccarello-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-29014"
+    },
+    {
+      "order": 2,
+      "filmId": "film-27953"
+    },
+    {
+      "order": 3,
+      "filmId": "film-28739"
+    },
+    {
+      "order": 4,
+      "filmId": "film-718"
+    },
+    {
+      "order": 5,
+      "filmId": "film-28593"
+    },
+    {
+      "order": 6,
+      "filmId": "boxset-3626"
+    }
+  ]
+}
