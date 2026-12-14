@@ -162,10 +162,10 @@
     rotateX(var(--tilt-x, 0deg))
     rotateY(calc(var(--tilt-y, 0deg) + var(--drag-y, 0deg)));
   transition: transform 110ms ease-out;
-  will-change: transform;
 }
 
 .case-3d-tilter[data-dragging='true'] {
+  will-change: transform;
   transition: none;
 }
 
@@ -189,7 +189,6 @@
   clip-path: none;
   isolation: auto;
   transition: transform var(--duration-flip) var(--ease-flip);
-  will-change: transform;
 }
 
 .case-3d-body[data-view='front'] {

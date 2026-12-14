@@ -1,7 +1,7 @@
 /* ==========================================================================
    The Criterion Collection — Physical Walnut Closet Shelf & 3D Scanavo Spines
    All 3D prisms keep overflow: visible; clipping happens strictly on planar
-   leaf faces. will-change: transform is scoped ONLY to pulled-out spines.
+   leaf faces. Spine fronts render at 2x scale(0.5) for crisp 3D transforms.
    ========================================================================== */
 
 /* 1. Recessed Dark Walnut Criterion Closet Bay */
@@ -128,6 +128,10 @@
     opacity var(--duration-spine) var(--ease-tactile);
 }
 
+.disc-spine-slot[data-pulled='true'] {
+  z-index: var(--z-shelf-pulled);
+}
+
 .disc-spine-slot[data-pulled='true']::after {
   transform: translateY(3px) scaleX(1.18);
   opacity: 0.48;
@@ -176,7 +180,6 @@
 
 /* Pulled-out state: smooth 3D slide + pivot revealing right-edge cover peek */
 .disc-spine-btn[data-pulled='true'] {
-  will-change: transform; /* Strictly scoped to active pulled spine */
   z-index: var(--z-shelf-pulled);
   transform: translate3d(0, -14px, 42px) rotateY(-26deg);
 }
@@ -184,49 +187,54 @@
 .disc-spine-btn[data-pulled='true'] .disc-spine-front {
   box-shadow:
     var(--shadow-spine-pulled),
-    inset 1px 0 0 rgba(255, 255, 255, 0.34),
-    inset -1px 0 0 rgba(0, 0, 0, 0.48),
-    inset 0 5px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -5px 0 rgba(255, 255, 255, 0.12);
+    inset 2px 0 0 rgba(255, 255, 255, 0.34),
+    inset -2px 0 0 rgba(0, 0, 0, 0.48),
+    inset 0 10px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -10px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Selected indicator (currently inspected disc in Case Viewer) */
 .disc-spine-btn[data-selected='true'] .disc-spine-front {
-  outline: 1.5px solid var(--accent-criterion);
-  outline-offset: -1.5px;
+  outline: 3px solid var(--accent-criterion);
+  outline-offset: -3px;
 }
 
-/* Planar Leaf Face A: Upright Criterion Scanavo Spine Front */
+/* Planar Leaf Face A: Upright Criterion Scanavo Spine Front
+ * Rendered at 2x layout resolution and scaled by 0.5 so Chromium's 3D
+ * perspective compositor samples a supersampled texture instead of blurring
+ * typography when pulled forward via translateZ + rotateY. */
 .disc-spine-front {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  padding: 9px 2px 8px;
-  border-radius: 2px;
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+  padding: 18px 4px 16px;
+  border-radius: 4px;
   overflow: hidden; /* Safe: planar leaf face */
   backface-visibility: hidden;
-  border-top: 2px solid var(--scanavo-rim-highlight);
-  border-bottom: 2px solid var(--scanavo-rim);
+  border-top: 4px solid var(--scanavo-rim-highlight);
+  border-bottom: 4px solid var(--scanavo-rim);
   box-shadow:
     var(--shadow-spine-rest),
-    inset 1px 0 0 rgba(255, 255, 255, 0.24),
-    inset -1px 0 0 rgba(0, 0, 0, 0.42),
-    inset 0 5px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -5px 0 rgba(255, 255, 255, 0.08);
+    inset 2px 0 0 rgba(255, 255, 255, 0.24),
+    inset -2px 0 0 rgba(0, 0, 0, 0.42),
+    inset 0 10px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -10px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Box set & Eclipse slipcase subtle double-band border accent */
 .disc-spine-btn[data-thickness='box-22mm'] .disc-spine-front {
   box-shadow:
     var(--shadow-spine-rest),
-    inset 2px 0 0 rgba(255, 255, 255, 0.28),
-    inset -2px 0 0 rgba(0, 0, 0, 0.48),
-    inset 0 6px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -6px 0 rgba(255, 255, 255, 0.1);
+    inset 4px 0 0 rgba(255, 255, 255, 0.28),
+    inset -4px 0 0 rgba(0, 0, 0, 0.48),
+    inset 0 12px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -12px 0 rgba(255, 255, 255, 0.1);
 }
 
 /* Clear Scanavo polycarbonate glossy sheen */
@@ -245,15 +253,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   flex-shrink: 0;
   width: 100%;
+}
+
+.disc-spine-top svg {
+  width: 30px;
+  height: 30px;
 }
 
 .disc-spine-rank {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 7.5px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -265,7 +278,7 @@
 
 .disc-spine-rule {
   width: 62%;
-  height: 1px;
+  height: 2px;
   opacity: 0.42;
 }
 
@@ -276,11 +289,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  padding-block: 6px;
+  padding-block: 12px;
   writing-mode: vertical-rl;
   text-orientation: mixed;
   overflow: hidden;
@@ -288,7 +301,7 @@
 
 .disc-spine-title {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -301,7 +314,7 @@
 
 .disc-spine-director {
   font-family: var(--font-sans);
-  font-size: 8.5px;
+  font-size: 17px;
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1.05;
@@ -318,10 +331,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   flex-shrink: 0;
   width: 100%;
-  padding-top: 4px;
+  padding-top: 8px;
 }
 
 .disc-spine-mark {
@@ -334,22 +347,22 @@
 }
 
 .disc-spine-mark--number {
-  font-size: 10px;
+  font-size: 20px;
 }
 
 .disc-spine-mark--tag {
-  font-size: 7.5px;
+  font-size: 15px;
   letter-spacing: 0.08em;
 }
 
 .disc-spine-mark--eclipse {
-  font-size: 6.5px;
+  font-size: 13px;
   letter-spacing: 0.06em;
 }
 
 .disc-spine-uhd-dot {
-  width: 4px;
-  height: 4px;
+  width: 8px;
+  height: 8px;
   border-radius: 9999px;
   background-color: currentColor;
   opacity: 0.65;
