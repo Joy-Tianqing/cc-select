@@ -1,0 +1,64 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-25",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 5,
+    "unmatchedFilmsCount": 1,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"THE ROARING TWENTIES (Raoul Walsh, 1939)\""
+    ]
+  },
+  "id": "closet-draft-malcolm-mcdowell-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Malcolm McDowell",
+  "celebrityNames": [
+    "Malcolm McDowell"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Malcolm McDowell’s Closet Picks",
+  "dateLabel": "Dec 16, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-16",
+  "addedAt": "2026-12-25",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=162JgoCuNVY",
+  "sourceFeedId": "162JgoCuNVY",
+  "introNote": "The actor reminisces about working with Stanley Kubrick and celebrates the ways the director revolutionized cinema, shares his experience meeting Luis Buñuel in Spain, and praises performances by Richard Harris and Peter O’Toole.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-malcolm-mcdowell-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-853"
+    },
+    {
+      "order": 2,
+      "filmId": "boxset-9000"
+    },
+    {
+      "order": 3,
+      "filmId": "film-678"
+    },
+    {
+      "order": 4,
+      "filmId": "TODO_UNMATCHED:THE ROARING TWENTIES (Raoul Walsh, 1939)"
+    },
+    {
+      "order": 5,
+      "filmId": "boxset-3900"
+    },
+    {
+      "order": 6,
+      "filmId": "film-980"
+    }
+  ]
+}

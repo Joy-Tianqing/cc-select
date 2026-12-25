@@ -1,0 +1,76 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-25",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 8,
+    "unmatchedFilmsCount": 1,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"WILD AT HEART (David Lynch, 1990)\""
+    ]
+  },
+  "id": "closet-draft-hunter-schafer-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Hunter Schafer",
+  "celebrityNames": [
+    "Hunter Schafer"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Hunter Schafer’s Closet Picks",
+  "dateLabel": "Dec 23, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-23",
+  "addedAt": "2026-12-25",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=hyeFUAfduqI",
+  "sourceFeedId": "hyeFUAfduqI",
+  "introNote": "The actor finds inspiration in David Lynch’s dream logic, praises GATE OF FLESH as a “miracle” of a movie, and shares why Julianne Moore’s performance in SAFE is a master class in acting.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-hunter-schafer-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-31590"
+    },
+    {
+      "order": 2,
+      "filmId": "TODO_UNMATCHED:WILD AT HEART (David Lynch, 1990)"
+    },
+    {
+      "order": 3,
+      "filmId": "film-712"
+    },
+    {
+      "order": 4,
+      "filmId": "film-508"
+    },
+    {
+      "order": 5,
+      "filmId": "film-863"
+    },
+    {
+      "order": 6,
+      "filmId": "film-28714"
+    },
+    {
+      "order": 7,
+      "filmId": "film-29450"
+    },
+    {
+      "order": 8,
+      "filmId": "film-28548"
+    },
+    {
+      "order": 9,
+      "filmId": "film-27620"
+    }
+  ]
+}

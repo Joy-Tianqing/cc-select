@@ -1,0 +1,74 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-25",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 8,
+    "unmatchedFilmsCount": 1,
+    "missingFields": [
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"IT WAS JUST AN ACCIDENT (Jafar Panahi, 2025)\""
+    ]
+  },
+  "id": "closet-1046",
+  "criterionId": 1046,
+  "listType": "closet-picks",
+  "celebrityName": "Pedro Pascal",
+  "celebrityNames": [
+    "Pedro Pascal"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Pedro Pascal’s Closet Picks",
+  "dateLabel": "Dec 18, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-18",
+  "addedAt": "2026-12-25",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=OwI6aGIyrYA",
+  "sourceFeedId": "OwI6aGIyrYA",
+  "introNote": "The actor explores how DO THE RIGHT THING ushered in a new era of filmmaking, shares his revelatory experience seeing MULHOLLAND DR. in the cinema, and talks about what audiences can learn about acceptance and joy from PARIS IS BURNING.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/1046-pedro-pascal-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-29596"
+    },
+    {
+      "order": 2,
+      "filmId": "film-286"
+    },
+    {
+      "order": 3,
+      "filmId": "film-29464"
+    },
+    {
+      "order": 4,
+      "filmId": "boxset-206"
+    },
+    {
+      "order": 5,
+      "filmId": "film-28050"
+    },
+    {
+      "order": 6,
+      "filmId": "film-153"
+    },
+    {
+      "order": 7,
+      "filmId": "film-29647"
+    },
+    {
+      "order": 8,
+      "filmId": "film-28708"
+    },
+    {
+      "order": 9,
+      "filmId": "TODO_UNMATCHED:IT WAS JUST AN ACCIDENT (Jafar Panahi, 2025)"
+    }
+  ]
+}
