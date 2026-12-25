@@ -1,0 +1,88 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-25",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 11,
+    "unmatchedFilmsCount": 1,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"LENNY (Bob Fosse, 1974)\""
+    ]
+  },
+  "id": "closet-draft-christina-ricci-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Christina Ricci",
+  "celebrityNames": [
+    "Christina Ricci"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Christina Ricci's Closet Picks",
+  "dateLabel": "Dec 21, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-21",
+  "addedAt": "2026-12-25",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=SNOli7R6EJw",
+  "sourceFeedId": "SNOli7R6EJw",
+  "introNote": "The actor celebrates how Jean Cocteau deftly mixes romanticism and brutality, shares her deep love for Bob Fosse, and talks about why ARSENIC AND OLD LACE is ripe for a modern remake.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-christina-ricci-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "boxset-3626"
+    },
+    {
+      "order": 2,
+      "filmId": "film-211"
+    },
+    {
+      "order": 3,
+      "filmId": "film-727"
+    },
+    {
+      "order": 4,
+      "filmId": "film-177"
+    },
+    {
+      "order": 5,
+      "filmId": "film-28561"
+    },
+    {
+      "order": 6,
+      "filmId": "TODO_UNMATCHED:LENNY (Bob Fosse, 1974)"
+    },
+    {
+      "order": 7,
+      "filmId": "film-28835"
+    },
+    {
+      "order": 8,
+      "filmId": "film-33246"
+    },
+    {
+      "order": 9,
+      "filmId": "film-29005"
+    },
+    {
+      "order": 10,
+      "filmId": "film-30619"
+    },
+    {
+      "order": 11,
+      "filmId": "film-29154"
+    },
+    {
+      "order": 12,
+      "filmId": "film-31032"
+    }
+  ]
+}

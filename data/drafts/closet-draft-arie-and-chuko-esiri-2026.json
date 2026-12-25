@@ -1,0 +1,104 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2026-12-25",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 11,
+    "unmatchedFilmsCount": 4,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"JEAN DE FLORETTE / MANON OF THE SPRING: TWO FILMS BY CLAUDE BERRI\"",
+      "film metadata + official posterUrl for \"ADOPTION (Márta Mészáros, 1975)\"",
+      "film metadata + official posterUrl for \"MAHJONG (Edward Yang, 1996)\"",
+      "film metadata + official posterUrl for \"STREET WITHOUT END (Mikio Naruse, 1934)\""
+    ]
+  },
+  "id": "closet-draft-arie-and-chuko-esiri-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Arie and Chuko Esiri",
+  "celebrityNames": [
+    "Arie",
+    "Chuko Esiri"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Arie and Chuko Esiri's Closet Picks",
+  "dateLabel": "Dec 14, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-14",
+  "addedAt": "2026-12-25",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=4n6uwG7xAIM",
+  "sourceFeedId": "4n6uwG7xAIM",
+  "introNote": "The filmmaking duo test their telepathic-twin knowledge, talk about how directors like Ousmane Sembène and Edward Yang have had an impact on their lives, and select favorites for each other, such as STREET WITHOUT END and TRUE STORIES.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-arie-and-chuko-esiri-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "TODO_UNMATCHED:JEAN DE FLORETTE / MANON OF THE SPRING: TWO FILMS BY CLAUDE BERRI"
+    },
+    {
+      "order": 2,
+      "filmId": "film-28176"
+    },
+    {
+      "order": 3,
+      "filmId": "film-210"
+    },
+    {
+      "order": 4,
+      "filmId": "TODO_UNMATCHED:ADOPTION (Márta Mészáros, 1975)"
+    },
+    {
+      "order": 5,
+      "filmId": "boxset-7479"
+    },
+    {
+      "order": 6,
+      "filmId": "film-781"
+    },
+    {
+      "order": 7,
+      "filmId": "TODO_UNMATCHED:MAHJONG (Edward Yang, 1996)"
+    },
+    {
+      "order": 8,
+      "filmId": "film-29067"
+    },
+    {
+      "order": 9,
+      "filmId": "film-34051"
+    },
+    {
+      "order": 10,
+      "filmId": "film-32189"
+    },
+    {
+      "order": 11,
+      "filmId": "film-32158"
+    },
+    {
+      "order": 12,
+      "filmId": "TODO_UNMATCHED:STREET WITHOUT END (Mikio Naruse, 1934)"
+    },
+    {
+      "order": 13,
+      "filmId": "film-29038"
+    },
+    {
+      "order": 14,
+      "filmId": "film-28229"
+    },
+    {
+      "order": 15,
+      "filmId": "film-28638"
+    }
+  ]
+}
