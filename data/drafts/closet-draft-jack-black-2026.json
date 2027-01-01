@@ -1,0 +1,115 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2027-01-01",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 14,
+    "unmatchedFilmsCount": 4,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"THE SAMURAI TRILOGY (Hiroshi Inagaki)\"",
+      "film metadata + official posterUrl for \"THE BEFORE TRILOGY (Richard Linklater)\"",
+      "film metadata + official posterUrl for \"NOUVELLE VAGUE (Richard Linklater, 2025)\"",
+      "film metadata + official posterUrl for \"WILD AT HEART (David Lynch, 1990)\""
+    ]
+  },
+  "id": "closet-draft-jack-black-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Jack Black",
+  "celebrityNames": [
+    "Jack Black"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Jack Black’s Closet Picks",
+  "dateLabel": "Dec 25, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-25",
+  "addedAt": "2027-01-01",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=m_iuQGgWqcY",
+  "sourceFeedId": "m_iuQGgWqcY",
+  "introNote": "The actor selects rock-and-roll favorites like THIS IS SPINAL TAP and SID & NANCY, celebrates John Cassavetes and Gena Rowlands as cinema’s ultimate power couple, and praises Richard Linklater’s “superpower of patience.”",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-jack-black-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "film-173"
+    },
+    {
+      "order": 2,
+      "filmId": "film-317"
+    },
+    {
+      "order": 3,
+      "filmId": "film-528"
+    },
+    {
+      "order": 4,
+      "filmId": "TODO_UNMATCHED:THE SAMURAI TRILOGY (Hiroshi Inagaki)"
+    },
+    {
+      "order": 5,
+      "filmId": "film-535"
+    },
+    {
+      "order": 6,
+      "filmId": "film-368"
+    },
+    {
+      "order": 7,
+      "filmId": "film-565"
+    },
+    {
+      "order": 8,
+      "filmId": "film-558"
+    },
+    {
+      "order": 9,
+      "filmId": "boxset-2648"
+    },
+    {
+      "order": 10,
+      "filmId": "film-612"
+    },
+    {
+      "order": 11,
+      "filmId": "film-377"
+    },
+    {
+      "order": 12,
+      "filmId": "film-719"
+    },
+    {
+      "order": 13,
+      "filmId": "boxset-558"
+    },
+    {
+      "order": 14,
+      "filmId": "film-597"
+    },
+    {
+      "order": 15,
+      "filmId": "TODO_UNMATCHED:THE BEFORE TRILOGY (Richard Linklater)"
+    },
+    {
+      "order": 16,
+      "filmId": "boxset-1329"
+    },
+    {
+      "order": 17,
+      "filmId": "TODO_UNMATCHED:NOUVELLE VAGUE (Richard Linklater, 2025)"
+    },
+    {
+      "order": 18,
+      "filmId": "TODO_UNMATCHED:WILD AT HEART (David Lynch, 1990)"
+    }
+  ]
+}

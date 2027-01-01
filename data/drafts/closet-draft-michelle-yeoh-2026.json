@@ -1,0 +1,99 @@
+{
+  "_draftStatus": {
+    "discoveredAt": "2027-01-01",
+    "source": "youtube-atom-feed",
+    "matchedFilmsCount": 10,
+    "unmatchedFilmsCount": 4,
+    "missingFields": [
+      "criterionId",
+      "officialListUrl",
+      "celebrityNameZh",
+      "role",
+      "roleZh",
+      "portraitUrl (official images.criterion.com URL)",
+      "film metadata + official posterUrl for \"THE COMPLETE STANLEY KUBRICK\"",
+      "film metadata + official posterUrl for \"100 YEARS OF OLYMPIC FILMS\"",
+      "film metadata + official posterUrl for \"FAREWELL MY CONCUBINE (Chen Kaige, 1993)\"",
+      "film metadata + official posterUrl for \"THE HEROIC TRIO / EXECUTIONERS\""
+    ]
+  },
+  "id": "closet-draft-michelle-yeoh-2026",
+  "criterionId": 0,
+  "listType": "closet-picks",
+  "celebrityName": "Michelle Yeoh",
+  "celebrityNames": [
+    "Michelle Yeoh"
+  ],
+  "celebrityNameZh": "",
+  "role": "Director",
+  "roleZh": "导演",
+  "listTitle": "Michelle Yeoh’s Closet Picks",
+  "dateLabel": "Dec 29, 2026",
+  "publishedYear": 2026,
+  "publishedAt": "2026-12-29",
+  "addedAt": "2027-01-01",
+  "portraitUrl": "",
+  "portraitFallbackS3Url": "",
+  "youtubeUrl": "https://www.youtube.com/watch?v=ekMSEZ0LnpA",
+  "sourceFeedId": "ekMSEZ0LnpA",
+  "introNote": "The actor talks about the historical importance of our 100 YEARS OF OLYMPIC FILMS box set; shares her admiration for martial-arts masters Jet Li, Jackie Chan, and Bruce Lee; and shows love to romantic favorites like ROUGE and THE PIANO.",
+  "officialListUrl": "https://www.criterion.com/shop/collection/TODO-michelle-yeoh-s-closet-picks",
+  "picks": [
+    {
+      "order": 1,
+      "filmId": "TODO_UNMATCHED:THE COMPLETE STANLEY KUBRICK"
+    },
+    {
+      "order": 2,
+      "filmId": "TODO_UNMATCHED:100 YEARS OF OLYMPIC FILMS"
+    },
+    {
+      "order": 3,
+      "filmId": "boxset-5026"
+    },
+    {
+      "order": 4,
+      "filmId": "boxset-6970"
+    },
+    {
+      "order": 5,
+      "filmId": "TODO_UNMATCHED:FAREWELL MY CONCUBINE (Chen Kaige, 1993)"
+    },
+    {
+      "order": 6,
+      "filmId": "film-30738"
+    },
+    {
+      "order": 7,
+      "filmId": "film-29164"
+    },
+    {
+      "order": 8,
+      "filmId": "film-30424"
+    },
+    {
+      "order": 9,
+      "filmId": "TODO_UNMATCHED:THE HEROIC TRIO / EXECUTIONERS"
+    },
+    {
+      "order": 10,
+      "filmId": "film-28439"
+    },
+    {
+      "order": 11,
+      "filmId": "film-28686"
+    },
+    {
+      "order": 12,
+      "filmId": "film-336"
+    },
+    {
+      "order": 13,
+      "filmId": "boxset-3205"
+    },
+    {
+      "order": 14,
+      "filmId": "film-27666"
+    }
+  ]
+}
